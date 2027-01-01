@@ -1,7 +1,7 @@
 import { beforeEach, expect, test } from 'vitest'
 import { DEFAULT_PREFERENCES, THEMES, THEME_LABELS, THEME_LIST } from '@chat/shared'
 
-import { applyTheme, resolvePalette } from './theme.ts'
+import { THEME_STORAGE_KEY, applyTheme, resolvePalette } from './theme.ts'
 /*
  * The two files this asserts against, imported as text.
  *
@@ -80,7 +80,8 @@ test('the system changing under Default is followed', () => {
  */
 test('the pre-paint script defaults to the same theme the server does', () => {
   const html = indexHtml
-  expect(DEFAULT_PREFERENCES.theme).toBe(THEMES.RETRO)
+  expect(DEFAULT_PREFERENCES.theme).toBe(THEMES.LIGHT)
+  expect(html).toContain(`getItem('${THEME_STORAGE_KEY}')`)
   expect(html).toContain(`: '${DEFAULT_PREFERENCES.theme}';`)
 })
 
@@ -113,7 +114,7 @@ test('every theme is named and described for the person choosing it', () => {
 })
 
 /*
- * "Default" stopped being true when Retro became what a new account gets. The
+ * "Default" stopped being true when a new account began with another theme. The
  * stored key stays `default` — renaming it would silently reset the appearance
  * of everybody who had chosen it — and only the name a person reads changed.
  */

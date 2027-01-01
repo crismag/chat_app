@@ -9,5 +9,5 @@ export async function bootstrapNative(): Promise<void> {
   await Keyboard.setResizeMode({ mode: KeyboardResize.Native }).catch(() => undefined)
   await StatusBar.setOverlaysWebView({ overlay: false }).catch(() => undefined)
   await StatusBar.setStyle({ style: Style.Light }).catch(() => undefined)
-  await StatusBar.setBackgroundColor({ color: '#f7f1e6' }).catch(() => undefined)
+  await StatusBar.setBackgroundColor({ color: '#f5f5f5' }).catch(() => undefined)
 }

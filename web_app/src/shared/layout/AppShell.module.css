@@ -26,8 +26,8 @@
   z-index: 10;
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-md);
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--action-fill);
+  color: var(--on-action);
   text-decoration: none;
   transform: translateY(-150%);
   transition: transform var(--fast) var(--ease);
@@ -65,46 +65,14 @@
   color: inherit;
 }
 
-/*
- * The wordmark carries the identity, so it is set a step larger than the
- * navigation beside it rather than the same size as everything else — a header
- * where every element weighs the same has no hierarchy at all.
- */
-.wordmark {
-  display: flex;
-  font-family: var(--font-serif);
-  font-size: 1.45rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 1.05;
-}
-
-/*
- * Each letter in its section's colour. This is the only place the four hues
- * appear together, and it is what makes them legible as a system everywhere
- * else.
- */
-.content {
-  color: var(--content);
-}
-.heart {
-  color: var(--heart);
-}
-.application {
-  color: var(--application);
-}
-.testimony {
-  color: var(--testimony);
-}
-
+/* Two short lines beside the links, where one long one was cut off. */
 .tagline {
   display: none;
-  color: var(--faint);
-  font-size: var(--text-xs);
-  letter-spacing: var(--tracking-wide);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  inline-size: 8.5rem;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  line-height: var(--leading-snug);
+  text-wrap: balance;
 }
 
 .desktopNav {
@@ -117,7 +85,7 @@
   align-items: center;
   gap: var(--space-2);
   padding: 0.5rem 0.85rem;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-lg);
   color: var(--muted);
   font-size: var(--text-sm);
   font-weight: 550;
@@ -133,8 +101,8 @@
 }
 
 .navLink.active {
-  background: var(--accent-soft);
-  color: var(--accent-ink);
+  background: var(--action-fill);
+  color: var(--on-action);
   font-weight: 650;
 }
 
@@ -308,10 +276,6 @@
     display: flex;
   }
 
-  .tagline {
-    display: block;
-  }
-
   .mobileNav {
     display: none;
   }
@@ -319,6 +283,23 @@
   .main {
     padding-block: var(--space-6);
     padding-bottom: var(--space-7);
+  }
+}
+
+/* Five links fit here only if the words around them give way. */
+@media (min-width: 860px) and (max-width: 999px) {
+  .newLabel {
+    display: none;
+  }
+
+  .newAction {
+    padding-inline: 0.6rem;
+  }
+}
+
+@media (min-width: 1000px) {
+  .tagline {
+    display: block;
   }
 }
 
@@ -337,7 +318,7 @@
   min-height: 2.5rem;
   padding: 0 var(--space-3);
   border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-lg);
   color: var(--muted);
   font-size: var(--text-xs);
   white-space: nowrap;
@@ -390,19 +371,9 @@
     gap: var(--space-2);
   }
 
-  /*
-   * The wordmark shrinks to the letters. The tagline underneath is the first
-   * thing to go: it is an explanation, and there is a whole page of the
-   * application under it doing the explaining.
-   */
   .brand {
     min-height: var(--tap);
     align-content: center;
-  }
-
-  /* The class the tagline actually uses. */
-  .tagline {
-    display: none;
   }
 
   /* Both header controls become real targets rather than 36px squares. */
@@ -529,7 +500,7 @@
   min-inline-size: 0;
   margin: 0;
   padding-inline: var(--space-2);
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-lg);
   font-weight: 600;
   line-height: var(--leading-tight);
@@ -603,7 +574,6 @@
   cursor: pointer;
 }
 
-
 .barBack:hover,
 .barAction:hover {
   background: var(--surface-2);
@@ -629,8 +599,8 @@
   min-inline-size: 1.125rem;
   padding-inline: 0.25rem;
   border-radius: var(--radius-pill);
-  background: var(--accent);
-  color: var(--surface);
+  background: var(--action-fill);
+  color: var(--on-action);
   font-family: var(--font-sans);
   font-size: 0.6875rem;
   font-weight: 700;
@@ -657,7 +627,6 @@
   text-align: center;
   line-height: var(--leading-tight);
 }
-
 
 /* --- an immersive screen --------------------------------------------------- */
 
@@ -745,4 +714,52 @@
   font-variant-numeric: tabular-nums;
   line-height: 1;
   pointer-events: none;
+}
+
+/* --- the docked navigation ------------------------------------------------- */
+
+/*
+ * The panel is fixed, so the page beside it is moved over by exactly its width
+ * and the gap around it. `data-nav` is written by the shell from the same media
+ * query that decides whether the panel is rendered, so the space can never be
+ * reserved without it or the other way round.
+ */
+.shell[data-nav='docked'] {
+  --sidenav-space: calc(var(--sidenav-width) + var(--space-2));
+  padding-inline-start: var(--sidenav-space);
+}
+
+.shell[data-nav='mini'] {
+  --sidenav-space: calc(var(--sidenav-mini-width) + var(--space-2));
+  padding-inline-start: var(--sidenav-space);
+}
+
+/*
+ * The bar: no edge of its own until something scrolls beneath it, which the
+ * translucent ground shows. It lines up with the page it is above.
+ */
+.shell:not([data-nav='bar']) .header {
+  inset-block-start: var(--space-2);
+  inline-size: calc(min(var(--shell-max), 100%) - 2 * var(--gutter) + 2 * var(--space-4));
+  margin-inline: auto;
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  backdrop-filter: saturate(200%) blur(30px);
+}
+
+.shell:not([data-nav='bar']) .headerInner {
+  inline-size: 100%;
+  min-block-size: 3.5rem;
+  padding: var(--space-2) var(--space-4);
+}
+
+.shell:not([data-nav='bar']) .main {
+  padding-block-start: var(--space-4);
+}
+
+/* Reflect is wider than the reading column, and its bar goes with it. */
+.shell[data-nav='mini'] .header {
+  inline-size: calc(100% - 2 * var(--gutter) + 2 * var(--space-4));
+  max-inline-size: 89.5rem;
 }

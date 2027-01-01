@@ -16,6 +16,8 @@
   container-name: profile;
 
   display: grid;
+  /* May be narrower than its content, so the tabs scroll and the page does not. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
   align-content: start;
   width: 100%;
@@ -47,7 +49,7 @@
   border-radius: var(--radius-pill);
   background: var(--accent-soft);
   color: var(--accent-ink);
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-xl);
   font-weight: 600;
   line-height: 1;
@@ -61,7 +63,7 @@
 
 .displayName {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-xl);
   letter-spacing: var(--tracking-tight);
   line-height: var(--leading-tight);
@@ -79,7 +81,7 @@
   margin: 0;
   max-width: var(--measure);
   color: var(--ink-soft);
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-md);
   line-height: var(--leading-body);
 }
@@ -138,7 +140,7 @@
 
 .sectionTitle {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-md);
   font-weight: 600;
   color: var(--ink-soft);
@@ -180,7 +182,7 @@
 
 .editorTitle {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-md);
   font-weight: 600;
 }
@@ -258,12 +260,16 @@
   justify-items: start;
   gap: var(--space-2);
   max-width: var(--measure);
-  padding: var(--space-5) 0;
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .emptyTitle {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-lg);
   font-weight: 600;
 }

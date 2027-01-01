@@ -15,6 +15,7 @@ const appPackages = [
   { packageName: '@capacitor/status-bar', name: 'Capacitor Status Bar', repository: 'https://github.com/ionic-team/capacitor-plugins' },
   { packageName: '@capacitor/share', name: 'Capacitor Share', repository: 'https://github.com/ionic-team/capacitor-plugins' },
   { packageName: '@capacitor/filesystem', name: 'Capacitor Filesystem', repository: 'https://github.com/ionic-team/capacitor-plugins' },
+  { packageName: '@fontsource-variable/inter', name: 'Inter', repository: 'https://github.com/rsms/inter' },
 ]
 
 const packages = [...studio.packages]

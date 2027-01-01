@@ -89,7 +89,7 @@
 
 .heading {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-md);
   line-height: var(--leading-snug);
   color: var(--ink);

@@ -3,6 +3,7 @@
  * restate its colours for whichever appearance a person chose, base applies it
  * to bare elements, and ui builds the shared components on top.
  */
+@import '@fontsource-variable/inter/wght.css';
 @import './styles/tokens.css';
 @import './styles/themes.css';
 @import './styles/base.css';

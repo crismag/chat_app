@@ -21,7 +21,7 @@
   border: 1px solid var(--line-strong);
   background: var(--accent-soft);
   color: var(--accent-ink);
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-md);
   font-weight: 700;
   line-height: 1;

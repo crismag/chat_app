@@ -26,8 +26,8 @@ import { CHAT_FORMATS, type ChatFormat } from './formats.ts';
  * have to stay apart. The key is what is stored in every account row and every
  * browser's mirror of it, so renaming it would silently reset the appearance of
  * everybody who had chosen it. The name is what a person reads, and "Default"
- * had stopped being true the moment Retro became the one a new account starts
- * with. What it *is* — the appearance that takes its cue from the device — is
+ * had stopped being true the moment another theme became the one a new account
+ * starts with. What it *is* — the appearance that takes its cue from the device — is
  * what it is now called.
  */
 export const THEMES = {
@@ -52,7 +52,7 @@ export const THEME_LIST: readonly Theme[] = Object.values(THEMES);
 export const THEME_LABELS: Record<Theme, { name: string; description: string }> = {
   [THEMES.DEFAULT]: {
     name: 'System Tone',
-    description: 'Warm and quiet. Follows your device’s light or dark setting.',
+    description: 'Clean and neutral. Follows your device’s light or dark setting.',
   },
   [THEMES.FORMAL]: { name: 'Formal', description: 'Restrained, high contrast, serif.' },
   [THEMES.ZEN]: { name: 'Zen', description: 'Soft, airy and unhurried.' },
@@ -106,15 +106,15 @@ export type Preferences = {
 
 export const DEFAULT_PREFERENCES: Preferences = {
   /*
-   * Retro, not System Tone.
+   * Light, not System Tone.
    *
    * Somebody arriving has chosen nothing, and what they see should be a choice
    * somebody made rather than whatever their operating system happens to be set
-   * to at that moment. Paper, ink and amber is the register this application
-   * writes in. Anybody who prefers their device to decide can still pick System
+   * to at that moment. Light is Material Dashboard PRO as it was drawn, which is
+   * the design this application is standardised on. Anybody who prefers their device to decide can still pick System
    * Tone, and the moment they do, this stops applying to them.
    */
-  theme: THEMES.RETRO,
+  theme: THEMES.LIGHT,
   bibleTranslationId: null,
   defaultChatFormat: CHAT_FORMATS.FULL,
 };

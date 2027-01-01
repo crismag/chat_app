@@ -98,7 +98,7 @@
   border: 0;
   background: transparent;
   color: var(--ink);
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-lg);
   font-weight: 650;
   letter-spacing: var(--tracking-tight);

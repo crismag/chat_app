@@ -369,7 +369,7 @@ export function CommunityPage() {
         display disabled or placeholder controls for things that do not exist.
       */}
       <div className={styles.controls}>
-        <div className={styles.tabs} role="tablist" aria-label="Community destinations">
+        <div className="segmented-tabs" role="tablist" aria-label="Community destinations">
           {DESTINATIONS.filter((entry) => !(visitor && entry.id === 'shared')).map((entry) => (
             <button
               key={entry.id}
@@ -378,8 +378,7 @@ export function CommunityPage() {
               id={`tab-${entry.id}`}
               aria-selected={destination === entry.id}
               aria-controls="community-panel"
-              className={styles.tab}
-              data-active={destination === entry.id}
+              className="segmented-tab"
               onClick={() => {
                 setDestination(entry.id)
                 setTag(null)

@@ -1,6 +1,5 @@
 import { Link } from 'react-router'
 
-import styles from './ProfileTabs.module.css'
 
 /*
  * The profile's sections, for the person who owns it.
@@ -43,12 +42,12 @@ export function isProfileTab(value: string | null): value is ProfileTab {
 
 export function ProfileTabs({ handle, current }: { handle: string; current: ProfileTab }) {
   return (
-    <nav className={styles.tabs} aria-label="Profile sections">
-      <ul className={styles.list}>
+    <nav aria-label="Profile sections">
+      <ul className="segmented-tabs">
         {PROFILE_TABS.map((tab) => (
           <li key={tab.id}>
             <Link
-              className={styles.tab}
+              className="segmented-tab"
               to={`/profile/${handle}?tab=${tab.id}`}
               /*
                * `page`, because these are locations. The current one is also

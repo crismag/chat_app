@@ -1,0 +1,123 @@
+/*
+ * A floating panel rather than a column: 8px off every edge, on the canvas,
+ * with the same border and resting shadow as the cards beside it.
+ */
+.sidenav {
+  position: fixed;
+  inset-block: var(--space-2);
+  inset-inline-start: var(--space-2);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  inline-size: var(--sidenav-width);
+  padding-block-end: var(--space-4);
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.sidenav[data-mini='true'] {
+  inline-size: var(--sidenav-mini-width);
+}
+
+.brand {
+  display: grid;
+  gap: var(--space-1);
+  padding: 1.25rem var(--space-5) 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.tagline {
+  color: var(--muted);
+  font-size: 0.6875rem;
+  line-height: var(--leading-snug);
+  text-wrap: balance;
+}
+
+[data-mini='true'] .brand {
+  justify-items: center;
+  padding-inline: var(--space-1);
+}
+
+[data-mini='true'] .wordmark {
+  font-size: 1rem;
+}
+
+/* A hairline that fades out at both ends, so it divides without boxing in. */
+.rule {
+  flex: none;
+  inline-size: calc(100% - 2 * var(--space-4));
+  block-size: 1px;
+  margin: var(--space-4);
+  border: 0;
+  background: linear-gradient(to right, transparent, var(--line-strong), transparent);
+}
+
+.nav {
+  display: grid;
+  gap: 3px;
+  padding-inline: var(--space-3);
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 2.5rem;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background var(--fast) var(--ease),
+    box-shadow var(--fast) var(--ease);
+}
+
+.item:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.item.active {
+  background: var(--action-fill);
+  color: var(--on-action);
+  box-shadow: var(--action-glow);
+  font-weight: 600;
+}
+
+[data-mini='true'] .item {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.icon {
+  flex: none;
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+}
+
+.count {
+  min-inline-size: 1.25rem;
+  margin-inline-start: auto;
+  padding-inline: 0.3rem;
+  border-radius: var(--radius-pill);
+  background: var(--danger);
+  color: var(--surface);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+[data-mini='true'] .count {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  margin: 0;
+}

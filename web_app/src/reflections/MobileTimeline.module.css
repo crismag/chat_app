@@ -92,7 +92,7 @@
   margin: 0;
   min-inline-size: 0;
   /* Serif: this is theirs. */
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-md);
   font-weight: 600;
   line-height: var(--leading-tight);
@@ -148,7 +148,7 @@
 .preview {
   margin: var(--space-1) 0 0;
   min-inline-size: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-base);
   line-height: var(--leading-body);
   color: var(--ink-soft);
