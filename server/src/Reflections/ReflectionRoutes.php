@@ -22,7 +22,7 @@ final class ReflectionRoutes
         $routes->get('/api/conversations', $self->all(...));
         $routes->post('/api/conversations', $self->create(...));
         $routes->get('/api/conversations/{id}', $self->owned($self->show(...)));
-        $routes->patch('/api/conversations/{id}', $self->owned($self->describe(...)));
+        $routes->patch('/api/conversations/{id}', $self->owned($self->change(...)));
         $routes->delete('/api/conversations/{id}', $self->owned($self->delete(...)));
         $routes->post('/api/conversations/{id}/messages', $self->owned($self->say(...)));
         $routes->patch('/api/conversations/{id}/sections', $self->owned($self->write(...)));
@@ -103,6 +103,20 @@ final class ReflectionRoutes
         ]);
     }
 
+    /**
+     * Two changes at once wait for each other, and the second starts from what
+     * the first saved. Otherwise a new tag could bring an old title back.
+     */
+    private function change(Ctx $c, Account $owner, Reflection $seen): ResponseInterface
+    {
+        return $this->services->db()->transaction(function () use ($c, $owner, $seen): ResponseInterface {
+            $reflection = $this->services->reflections()->find($owner, $seen->id, true);
+            return $reflection === null
+                ? $c->respond(['error' => 'Conversation not found.'], 404)
+                : $this->describe($c, $owner, $reflection);
+        });
+    }
+
     /** Rename, change the reference, the format or the tags. Nothing written is lost. */
     private function describe(Ctx $c, Account $owner, Reflection $reflection): ResponseInterface
     {
@@ -130,18 +144,16 @@ final class ReflectionRoutes
         }
 
         $check = array_key_exists('tags', $body) ? TagCheck::of($body['tags']) : null;
-        $this->services->db()->transaction(function () use ($owner, $reflection, $format, $title, $reference, $check): void {
-            $this->services->reflections()->describe(
-                $reflection,
-                $format,
-                $title,
-                $reference === '' ? null : $reference,
-                $check->accepted ?? $reflection->tags,
-            );
-            if ($check !== null) {
-                $this->services->tags()->record($owner, $check->accepted, $reflection->isShared());
-            }
-        });
+        $this->services->reflections()->describe(
+            $reflection,
+            $format,
+            $title,
+            $reference === '' ? null : $reference,
+            $check->accepted ?? $reflection->tags,
+        );
+        if ($check !== null) {
+            $this->services->tags()->record($owner, $check->accepted, $reflection->isShared());
+        }
         $refused = $check === null || $check->refused === []
             ? []
             : ['refusedTags' => $check->refused, 'tagError' => TagCheck::MESSAGE];

@@ -35,10 +35,11 @@ final class Reflections
         return $this->find($owner, $id) ?? throw new \LogicException('The reflection was not saved.');
     }
 
-    public function find(Account $owner, string $id): ?Reflection
+    /** @param bool $toChange Inside a transaction: nobody else may change it until that ends */
+    public function find(Account $owner, string $id, bool $toChange = false): ?Reflection
     {
         $row = $this->db->one(
-            'SELECT * FROM conversations WHERE public_uuid = ? AND user_id = ?',
+            'SELECT * FROM conversations WHERE public_uuid = ? AND user_id = ?' . ($toChange ? ' FOR UPDATE' : ''),
             [$id, $owner->key],
         );
         if ($row === null) {
