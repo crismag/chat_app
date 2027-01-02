@@ -103,6 +103,7 @@ The goal is one shared product implementation, not three independent application
 chat_app/
 ├── web_app/                 # React + TypeScript product UI
 ├── api/                     # Hono/TypeScript API, AI and Bible connectors
+├── server/                  # The PHP API that is replacing api/ (not live yet)
 ├── packages/
 │   └── shared/              # Shared types, domain constants and format limits
 ├── android/                 # Capacitor Android host
