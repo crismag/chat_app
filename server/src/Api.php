@@ -8,6 +8,9 @@ use Chat\Auth\AuthRoutes;
 use Chat\Http\Edge;
 use Chat\Http\HealthRoutes;
 use Chat\Http\Router;
+use Chat\Notes\NoteRoutes;
+use Chat\Reflections\ReflectionRoutes;
+use Chat\Tags\TagRoutes;
 use Slim\App;
 use Slim\Factory\AppFactory;
 use Slim\Psr7\Factory\ResponseFactory;
@@ -21,6 +24,9 @@ final class Api
         $routes = new Router($app);
         HealthRoutes::register($routes, $services);
         AuthRoutes::register($routes, $services);
+        ReflectionRoutes::register($routes, $services);
+        TagRoutes::register($routes, $services);
+        NoteRoutes::register($routes, $services);
 
         $app->addRoutingMiddleware();
         $app->add(new Edge($services->origins(), $services->log(...)));

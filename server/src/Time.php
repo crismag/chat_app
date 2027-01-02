@@ -28,6 +28,12 @@ final class Time
             : self::format(new DateTimeImmutable($stored, new DateTimeZone('UTC')));
     }
 
+    /** The form the database stores, from any time JavaScript can write. */
+    public static function stored(string $iso): string
+    {
+        return (new DateTimeImmutable($iso))->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s.v');
+    }
+
     private static function format(DateTimeImmutable $at): string
     {
         return $at->format('Y-m-d\TH:i:s.v\Z');

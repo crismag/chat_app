@@ -19,6 +19,7 @@ class Side {
     this.base = base;
     this.jars = new Map();
     this.labels = new Map();
+    this.saved = new Map();
   }
 
   label(kind, value) {
@@ -40,7 +41,7 @@ class Side {
     const headers = { ...(step.headers ?? {}) };
     if (jar.size) headers.Cookie = [...jar].map(([k, v]) => `${k}=${v}`).join('; ');
     if (step.body !== undefined) headers['Content-Type'] = 'application/json';
-    const response = await fetch(this.base + step.path, {
+    const response = await fetch(this.base + step.path.replace(/\{(\w+)\}/g, (_, name) => this.saved.get(name)), {
       method: step.method,
       headers,
       body: step.body === undefined ? undefined : typeof step.body === 'string' ? step.body : JSON.stringify(step.body),
@@ -53,13 +54,15 @@ class Side {
       else jar.set(name, value);
       return gone ? `${name} removed` : `${name}; ${attributes.sort().join('; ')}`;
     });
+    const text = await response.text();
+    if (step.save) this.saved.set(step.save, JSON.parse(text).id);
     return {
       status: response.status,
       type: (response.headers.get('content-type') ?? '').split(';')[0],
       cors: response.headers.get('access-control-allow-origin'),
       retry: response.headers.has('retry-after'),
       cookies: cookies.sort(),
-      body: this.normalise(await response.text()),
+      body: this.normalise(text),
     };
   }
 }
@@ -68,6 +71,86 @@ const email = (name) => `${name}-${run}@example.test`;
 const password = 'secret12';
 const post = (as, path, body, headers) => ({ as, method: 'POST', path, body, headers });
 const get = (as, path, headers) => ({ as, method: 'GET', path, headers });
+
+const patch = (as, path, body) => ({ as, method: 'PATCH', path, body });
+const remove = (as, path) => ({ as, method: 'DELETE', path });
+/* `{name}` in a path is the id a side answered when the step saved as `name` ran. */
+const save = (name, step) => ({ ...step, save: name });
+const long = (length) => 'x'.repeat(length);
+const verse = 'John 3:16 (NIV) — For God so loved the world';
+
+const writing = [
+  get('visitor', '/api/conversations'),
+  post('visitor', '/api/conversations', {}),
+  get('visitor', '/api/reflections'),
+  get('visitor', '/api/notes'),
+  post('visitor', '/api/notes', { title: 'x' }),
+  get('visitor', '/api/notes/nope'),
+  save('first', post('writer', '/api/conversations', { scriptureReference: ' John 3:16–18 ', title: '  ' })),
+  save('second', post('writer', '/api/conversations', { title: 'apples Über', format: 'condensed' })),
+  save('third', post('writer', '/api/conversations', 'not json')),
+  get('writer', '/api/conversations/{first}'),
+  get('ana', '/api/conversations/{first}'),
+  patch('ana', '/api/conversations/{first}', { title: 'Mine now' }),
+  remove('ana', '/api/conversations/{first}'),
+  get('writer', '/api/conversations/nope'),
+  patch('writer', '/api/conversations/{first}', { format: 'sonnet' }),
+  patch('writer', '/api/conversations/{first}', { title: '   ' }),
+  patch('writer', '/api/conversations/{first}', { title: long(101) }),
+  patch('writer', '/api/conversations/{second}', { scriptureReference: '🙏'.repeat(41) }),
+  patch('writer', '/api/conversations/{first}', { title: 'Beloved', tags: ['#Young-Adults', 'young adults', 'a', 'Alabaré', '#', 'god', 'shit'] }),
+  patch('writer', '/api/conversations/{second}', { tags: 'hope, faith  hope\ncharity', scriptureReference: 'Psalm 23' }),
+  patch('writer', '/api/conversations/{third}', { tags: [{ tag: 'hope', label: 'Hope' }, 7] }),
+  patch('writer', '/api/conversations/{third}', { scriptureReference: null }),
+  patch('writer', '/api/conversations/{first}/sections', { type: 'poem', content: 'x' }),
+  patch('writer', '/api/conversations/{first}/sections', { type: 'heart', content: long(1001) }),
+  patch('writer', '/api/conversations/{first}/sections', { type: 'content', content: verse }),
+  post('writer', '/api/conversations/{first}/share'),
+  patch('writer', '/api/conversations/{first}/sections', { type: 'heart', content: '  He loved first. #grace\n', authorOrigin: 'ai_assisted' }),
+  patch('writer', '/api/conversations/{first}/sections', { type: 'application', content: `${long(900)}\n\n`, authorOrigin: 'nobody' }),
+  patch('writer', '/api/conversations/{first}/sections', { type: 'testimony', content: long(900) }),
+  post('writer', '/api/conversations/{first}/share'),
+  get('reader', '/api/tags/suggest?q=young'),
+  post('writer', '/api/conversations/{first}/share?acknowledgeExtension=true'),
+  get('reader', '/api/tags/suggest?q=%23Young'),
+  get('reader', '/api/tags/suggest?q=alabar%C3%A9'),
+  get('reader', '/api/tags/suggest?q=hope'),
+  get('writer', '/api/tags/suggest?q=h&limit=500'),
+  get('writer', '/api/tags/suggest?q=h&limit=0'),
+  get('writer', '/api/tags/suggest?q=%23'),
+  post('writer', '/api/conversations/{second}/messages', { content: '  I shall not want. #rest ' }),
+  post('writer', '/api/conversations/{second}/messages', { content: '  ' }),
+  patch('writer', '/api/conversations/{second}/sections', { type: 'verse', content: 'Psalm 23: The Lord is my shepherd' }),
+  get('writer', '/api/conversations/{second}'),
+  get('writer', '/api/conversations'),
+  ...[
+    '', '?sort=title', '?q=beloved', '?q=ps%2023', '?q=john%203:17', '?q=shepherd', '?q=WANT', '?q=%C3%BCber', '?status=draft',
+    '?status=complete', '?visibility=shared', '?visibility=private', '?section=heart', '?section=content', '?section=poem',
+    '?tag=Young-Adults', '?tag=rest', '?tag=grace', '?tag=none', '?book=John', '?book=PSA', '?book=Narnia', '?from=2000-01-01&to=2100-01-01',
+    '?from=2100-01-01', '?to=yesterday', '?page=9&pageSize=10', '?page=-1&pageSize=7', '?page=x',
+  ].map((query) => get('writer', `/api/reflections${query}`)),
+  post('writer', '/api/conversations/{first}/make-private'),
+  remove('writer', '/api/conversations/{third}'),
+  get('writer', '/api/conversations/{third}'),
+  save('note', post('writer', '/api/notes', { title: 'Milk', body: '100% sure_thing', pinned: true })),
+  save('blank', post('writer', '/api/notes', {})),
+  post('writer', '/api/notes', { title: 7 }),
+  post('writer', '/api/notes', { title: long(201) }),
+  post('writer', '/api/notes', { body: long(20001) }),
+  post('writer', '/api/notes', { pinned: 'yes' }),
+  post('writer', '/api/notes', '[1]'),
+  get('ana', '/api/notes/{note}'),
+  patch('ana', '/api/notes/{note}', { title: 'Mine' }),
+  remove('ana', '/api/notes/{note}'),
+  patch('writer', '/api/notes/{blank}', { archived: true, body: 'Later' }),
+  ...['', '?view=archived', '?view=trash', '?view=attic', '?q=100%25', '?q=sureXthing', '?q=MILK'].map((query) => get('writer', `/api/notes${query}`)),
+  remove('writer', '/api/notes/{note}'),
+  remove('writer', '/api/notes/{note}'),
+  get('writer', '/api/notes?view=trash'),
+  post('writer', '/api/notes/{note}/restore'),
+  post('writer', '/api/notes/{note}/restore'),
+  get('writer', '/api/notes/{note}'),
+];
 
 const steps = [
   get('visitor', '/api/health'),
@@ -112,6 +195,9 @@ const steps = [
   post('visitor', '/api/auth/forgot-password', { email: email('nobody') }),
   post('visitor', '/api/auth/reset-password', { token: 'x', password: 'short' }),
   post('visitor', '/api/auth/reset-password', { token: 'x', password }),
+  post('writer', '/api/auth/guest'),
+  post('reader', '/api/auth/guest'),
+  ...writing,
   ...Array.from({ length: 11 }, () => post('guesser', '/api/auth/login', { email: email('target'), password: 'nope-nope' })),
 ];
 

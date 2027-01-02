@@ -17,6 +17,9 @@ use Chat\Http\RateLimiter;
 use Chat\Mail\LoggingMailer;
 use Chat\Mail\Mailer;
 use Chat\Mail\SmtpMailer;
+use Chat\Notes\Notes;
+use Chat\Reflections\Reflections;
+use Chat\Tags\TagRegistry;
 use Throwable;
 
 /**
@@ -75,6 +78,21 @@ final class Services
     public function guestMerge(): GuestMerge
     {
         return new GuestMerge($this->db(), $this->sessions());
+    }
+
+    public function reflections(): Reflections
+    {
+        return new Reflections($this->db());
+    }
+
+    public function tags(): TagRegistry
+    {
+        return new TagRegistry($this->db());
+    }
+
+    public function notes(): Notes
+    {
+        return new Notes($this->db());
     }
 
     public function limits(): RateLimiter

@@ -72,4 +72,15 @@ final class Browser
     {
         return $this->send('POST', $path, $body, $headers);
     }
+
+    /** @param array<string, mixed>|string|null $body */
+    public function patch(string $path, array|string|null $body = null): Reply
+    {
+        return $this->send('PATCH', $path, $body);
+    }
+
+    public function delete(string $path): Reply
+    {
+        return $this->send('DELETE', $path);
+    }
 }

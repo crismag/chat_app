@@ -14,7 +14,7 @@ cp -r web_app/dist/. "${out}/"
 find "${out}" -name '*.map' -delete
 
 mkdir "${out}/app"
-cp -r server/src server/migrations server/composer.json server/composer.lock "${out}/app/"
+cp -r server/src server/data server/migrations server/composer.json server/composer.lock "${out}/app/"
 composer install --working-dir="${out}/app" --no-dev --no-interaction --no-progress --classmap-authoritative
 rm "${out}/app/composer.json" "${out}/app/composer.lock"
 echo 'Require all denied' > "${out}/app/.htaccess"

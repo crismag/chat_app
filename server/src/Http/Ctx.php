@@ -102,6 +102,16 @@ final class Ctx
         return $response->withHeader('Content-Type', 'application/json');
     }
 
+    /** The refusal that offers a guest account or a sign-in, and then retries. */
+    public function accountRequired(string $creationSource): ResponseInterface
+    {
+        return $this->respond([
+            'error' => 'Saving this needs an account — continue as a guest, or sign in.',
+            'needsAccount' => true,
+            'creationSource' => $creationSource,
+        ], 401);
+    }
+
     public function tooMany(int $retryAfterSeconds, string $message): ResponseInterface
     {
         $this->setHeader('Retry-After', (string) $retryAfterSeconds);
