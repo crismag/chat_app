@@ -64,7 +64,7 @@ final class Reflections
         return array_map(
             static fn (array $row): Reflection => Reflection::fromRow($row, $sections[$row['id']] ?? []),
             $this->db->all(
-                'SELECT * FROM conversations WHERE user_id = ? ORDER BY updated_at DESC, id DESC',
+                'SELECT * FROM conversations WHERE user_id = ? ORDER BY updated_at DESC, id',
                 [$owner->key],
             ),
         );

@@ -97,7 +97,8 @@ final class Ctx
         $response = new Response($status);
         $response->getBody()->write(json_encode(
             $data,
-            JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE,
+            JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_LINE_TERMINATORS
+                | JSON_INVALID_UTF8_SUBSTITUTE,
         ));
         return $response->withHeader('Content-Type', 'application/json');
     }

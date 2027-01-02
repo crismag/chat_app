@@ -46,7 +46,8 @@ final class Reflection
             $row['format'] === Format::CONDENSED ? Format::CONDENSED : Format::FULL,
             $row['title'],
             $row['scripture_reference'],
-            $row['visibility'] === self::SHARED ? self::SHARED : self::PRIVATE,
+            /* Rows written before sharing was called sharing say "published". */
+            in_array($row['visibility'], [self::SHARED, 'published'], true) ? self::SHARED : self::PRIVATE,
             is_array($tags) ? array_values($tags) : [],
             (string) Time::iso($row['created_at']),
             (string) Time::iso($row['updated_at']),

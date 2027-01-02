@@ -16,6 +16,7 @@ between requests.
 | Accounts, guests, sessions, Google sign-in, mail links | done |
 | Tables for everything the Node API keeps in SQLite | done |
 | Reflections, notes, tags, Bible passages, export and import | done |
+| Copying the live data, `tools/copy-live.php` | done |
 | AI, Studio, profiles, communities, messages | to come |
 
 ## Working on it
@@ -27,7 +28,7 @@ docker run -d -p 3306:3306 -e MARIADB_ROOT_PASSWORD=root -e MARIADB_DATABASE=cha
 export MYSQL_USER=root MYSQL_PASSWORD=root
 composer test          # empties the database, which must be named *_ci or *_test
 composer analyse
-tools/compare.sh       # the same requests to both APIs; any difference fails
+tools/compare.sh       # the same requests to both APIs, then to a copy; any difference fails
 MYSQL_HOST=127.0.0.1 MYSQL_DATABASE=chat_ci composer serve
 ```
 
@@ -44,6 +45,28 @@ a change, revert it on GitHub.
 Settings and passwords are not in any branch. They live on the host in
 `private/chat.env`, beside the public folder, with the names `.env.example`
 uses.
+
+## Copying the live data
+
+The Node API keeps accounts in MariaDB and everything people write in a SQLite
+file. `tools/copy-live.php` reads both and fills one new, empty database. It is
+in the release, so on the host it is:
+
+```sh
+php app/tools/copy-live.php <chat.sqlite> <the Node .env> <the new chat.env>
+```
+
+- It only reads the old ones, so going back is pointing at them again.
+- It refuses a database that has anything in it. To run it again, empty the new
+  database first.
+- It stops at any table, column or value it does not know, and at rows whose
+  owner no longer exists. `--leave-out` copies everything else and names them.
+- It is one transaction, and every row is read back and compared before it is
+  kept.
+- For the real move, stop the Node API first. Otherwise what is written during
+  the copy stays behind.
+
+Sign-ins survive, because session and device records are copied as they are.
 
 ## Database changes
 
