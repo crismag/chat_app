@@ -137,6 +137,15 @@ final class LiveCopyTest extends TestCase
         $this->assertRefused('conversations in MariaDB has rows');
     }
 
+    public function testAnOlderLayoutIsNotFilledInWithBlanks(): void
+    {
+        $this->content->exec('ALTER TABLE messages DROP COLUMN draftText');
+        $this->old->exec('ALTER TABLE users DROP COLUMN email_verified_at');
+
+        $this->assertRefused('messages.draftText is missing from the SQLite file');
+        $this->assertRefused('users.email_verified_at is missing from MariaDB');
+    }
+
     public function testWhatDoesNotFitStopsIt(): void
     {
         $this->put('profiles', ['userId' => 'ana', 'handle' => 'ana', 'displayName' => str_repeat('x', 151), 'createdAt' => self::AT, 'updatedAt' => self::AT]);

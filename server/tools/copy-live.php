@@ -21,6 +21,8 @@ use Chat\Env;
 if (PHP_SAPI !== 'cli') {
     exit(1);
 }
+/* Whole tables are compared at once, pictures included. */
+ini_set('memory_limit', '-1');
 require __DIR__ . '/../vendor/autoload.php';
 
 $files = array_values(array_filter(array_slice($argv, 1), static fn (string $word): bool => !str_starts_with($word, '--')));

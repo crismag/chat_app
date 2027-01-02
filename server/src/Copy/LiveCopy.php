@@ -66,6 +66,8 @@ final class LiveCopy
         try {
             $this->refuseTheUnknown();
             return $this->into->transaction(function () use ($leaveOut): array {
+                /* Somebody may have arrived since. Anybody later still is not in the way: the copy does not see them. */
+                $this->refuseUnlessEmpty();
                 $report = [];
                 foreach (self::ACCOUNT_TABLES as $table) {
                     $report[] = $this->copyAccounts($table);
@@ -111,6 +113,11 @@ final class LiveCopy
                 $unknown[] = "{$table} in MariaDB has rows";
             }
         }
+        foreach (self::ACCOUNT_TABLES as $table) {
+            foreach (array_diff(self::columns($this->into, $table), self::columns($this->accounts, $table)) as $column) {
+                $unknown[] = "{$table}.{$column} is missing from MariaDB";
+            }
+        }
         $known = array_column(ContentTables::ALL, 2, 0);
         foreach ($this->column("SELECT name FROM sqlite_master WHERE type = 'table'") as $table) {
             if (in_array($table, ContentTables::LEFT_BEHIND, true) || str_starts_with($table, 'sqlite_')) {
@@ -121,8 +128,12 @@ final class LiveCopy
                 continue;
             }
             $expected = array_map(static fn (string $rule): string => explode(' ', $rule)[1], $known[$table]);
-            foreach (array_diff($this->column("SELECT name FROM pragma_table_info('{$table}')"), $expected) as $column) {
+            $present = $this->column("SELECT name FROM pragma_table_info('{$table}')");
+            foreach (array_diff($present, $expected) as $column) {
                 $unknown[] = "{$table}.{$column} in the SQLite file is a new column";
+            }
+            foreach (array_diff($expected, $present) as $column) {
+                $unknown[] = "{$table}.{$column} is missing from the SQLite file";
             }
             unset($known[$table]);
         }
@@ -136,12 +147,7 @@ final class LiveCopy
 
     private function copyAccounts(string $table): CopiedTable
     {
-        $columns = [];
-        foreach ($this->accounts->all("SHOW COLUMNS FROM `{$table}`") as $column) {
-            if (!str_contains((string) $column['Extra'], 'GENERATED')) {
-                $columns[] = (string) $column['Field'];
-            }
-        }
+        $columns = self::columns($this->accounts, $table);
         $rows = $this->accounts->all('SELECT ' . self::names($columns) . " FROM `{$table}` ORDER BY 1");
         $result = new CopiedTable($table, count($rows));
         $expected = [];
@@ -262,6 +268,17 @@ final class LiveCopy
     private static function names(array $columns): string
     {
         return '`' . implode('`, `', $columns) . '`';
+    }
+
+    /** @return list<string> None for a table that is not there. */
+    private static function columns(Database $db, string $table): array
+    {
+        return array_map(strval(...), array_column($db->all(
+            "SELECT COLUMN_NAME AS name FROM information_schema.COLUMNS
+              WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND EXTRA NOT LIKE '%GENERATED%'
+              ORDER BY ORDINAL_POSITION",
+            [$table],
+        ), 'name'));
     }
 
     /** @return list<string> */

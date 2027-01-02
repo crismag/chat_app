@@ -153,4 +153,14 @@ final class ReflectionTest extends ApiTestCase
         self::assertSame(['Number 11', 'Number 12'], array_column($last['items'], 'title'));
         self::assertSame([12, 2, 2], [$last['total'], $last['page'], $last['pageCount']]);
     }
+
+    public function testAReflectionSharedUnderTheOldNameIsStillShared(): void
+    {
+        $author = $this->browser();
+        $author->post('/api/auth/guest');
+        $id = $author->post('/api/conversations', ['title' => 'Old'])->json['id'];
+        $this->db->run("UPDATE conversations SET visibility = 'published' WHERE public_uuid = ?", [$id]);
+
+        self::assertSame('shared', $author->get("/api/conversations/{$id}")->json['visibility']);
+    }
 }
