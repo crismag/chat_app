@@ -15,7 +15,7 @@
 
 .title {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-xl);
   letter-spacing: var(--tracking-tight);
 }
@@ -74,29 +74,21 @@
 }
 
 .tabs {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-1);
-  border-bottom: 1px solid var(--line);
+  /* The track fills the pane, with the archive at its far end. */
+  inline-size: auto;
+  margin: var(--space-2);
 }
 
-.tab {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: var(--tap);
-  padding: 0 var(--space-3);
+/* Four words in a 320px pane. */
+.tabs :global(.segmented-tab),
+.tabs .archiveChip {
+  padding-inline: var(--space-2);
+}
+
+/* Inside the pane there is already a card around it. */
+.pane .empty {
   border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--text-sm);
-}
-
-.tab[data-active='true'] {
-  background: var(--surface-2);
+  box-shadow: none;
 }
 
 .archiveChip {
@@ -104,7 +96,7 @@
   min-height: var(--tap);
   padding: 0 var(--space-3);
   border: 0;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-lg);
   background: transparent;
   color: var(--muted);
   font: inherit;
@@ -210,7 +202,11 @@
 }
 
 .empty {
-  padding: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .page[data-narrow='true'] .empty {

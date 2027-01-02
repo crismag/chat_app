@@ -1,0 +1,25 @@
+.wordmark {
+  display: flex;
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+}
+
+/*
+ * Each letter in its section's colour. This is what makes the four hues
+ * legible as a system everywhere else.
+ */
+.content {
+  color: var(--content);
+}
+.heart {
+  color: var(--heart);
+}
+.application {
+  color: var(--application);
+}
+.testimony {
+  color: var(--testimony);
+}

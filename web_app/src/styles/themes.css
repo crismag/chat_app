@@ -19,6 +19,26 @@
  *     colour, because then the framework stops being legible.
  */
 
+/*
+ * The pressed-first gradient, in each theme's own accent.
+ *
+ * tokens.css gives the base palette the system's near-black gradient. Without
+ * this every theme below would inherit it, and a Retro page would have an
+ * amber link beside a black button.
+ */
+[data-theme='formal'],
+[data-theme='zen'],
+[data-theme='ladies'],
+[data-theme='retro'],
+[data-theme='techno'],
+[data-theme='blush'],
+[data-theme='azure'],
+[data-theme='leather'] {
+  --action-start: color-mix(in srgb, var(--accent) 84%, white);
+  --action-end: var(--accent);
+  --on-action: var(--on-accent);
+}
+
 /* --- Formal: restrained, high contrast, close to print -------------------- */
 
 [data-theme='formal'] {

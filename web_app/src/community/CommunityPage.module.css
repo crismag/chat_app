@@ -40,7 +40,7 @@
 
 .title {
   margin: var(--space-1) 0 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-xl);
   letter-spacing: var(--tracking-tight);
   line-height: var(--leading-tight);
@@ -58,34 +58,6 @@
 .controls {
   display: grid;
   gap: var(--space-3);
-}
-
-.tabs {
-  display: flex;
-  gap: var(--space-1);
-  padding-bottom: var(--space-1);
-  border-bottom: 1px solid var(--line);
-}
-
-.tab {
-  padding: var(--space-2) var(--space-3);
-  border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  background: transparent;
-  color: var(--muted);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.tab[data-active='true'] {
-  border-bottom-color: var(--accent);
-  color: var(--ink);
-}
-
-.tab:hover {
-  color: var(--ink);
 }
 
 .search {
@@ -463,12 +435,16 @@ a.author:focus-visible {
   justify-items: center;
   gap: var(--space-3);
   padding: var(--space-7) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
   text-align: center;
 }
 
 .emptyTitle {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-lg);
 }
 
@@ -519,7 +495,7 @@ a.author:focus-visible {
 
 .sectionHeading {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-md);
 }
 
@@ -545,7 +521,7 @@ a.author:focus-visible {
 
 .communityName {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-md);
 }
 
@@ -669,7 +645,7 @@ a.author:focus-visible {
 
 .detailTitle {
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-xl);
   line-height: var(--leading-tight);
 }
@@ -838,30 +814,6 @@ a.author:focus-visible {
    */
   .header {
     display: none;
-  }
-
-  /*
-   * The destinations stay as tabs and scroll sideways if they must, rather
-   * than wrapping into two rows or shrinking below a thumb. This is the one
-   * place a sideways scroll is right: a tab strip that continues past the
-   * edge is understood, and the page itself still does not move.
-   */
-  .tabs {
-    display: flex;
-    gap: var(--space-1);
-    overflow-x: auto;
-    scrollbar-width: none;
-    margin-inline: calc(var(--edge) * -1);
-    padding-inline: var(--edge);
-  }
-
-  .tabs::-webkit-scrollbar {
-    display: none;
-  }
-
-  .tab {
-    flex: 0 0 auto;
-    min-block-size: var(--tap);
   }
 
   .page {

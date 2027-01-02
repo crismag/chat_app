@@ -35,7 +35,7 @@ const config: CapacitorConfig = {
     },
     StatusBar: {
       style: 'LIGHT',
-      backgroundColor: '#f7f1e6',
+      backgroundColor: '#f5f5f5',
     },
   },
 }

@@ -1093,12 +1093,12 @@ export function ReflectionsPage() {
                 </select>
               </label>
 
-              <div className={styles.segmented} role="group" aria-label="View">
+              <div className="segmented-tabs" role="group" aria-label="View">
                 {DISPLAYS.map((option) => (
                   <button
                     key={option.id}
                     type="button"
-                    className={styles.segment}
+                    className="segmented-tab"
                     aria-pressed={display === option.id}
                     title={option.hint}
                     onClick={() => chooseDisplay(option.id)}

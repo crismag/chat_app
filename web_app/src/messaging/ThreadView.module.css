@@ -258,9 +258,9 @@
   min-inline-size: var(--tap);
   padding: 0 var(--space-3);
   border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--accent);
-  color: var(--on-accent);
+  border-radius: var(--radius-lg);
+  background: var(--action-fill);
+  color: var(--on-action);
   font: inherit;
   font-size: var(--text-sm);
   font-weight: 600;
@@ -275,7 +275,7 @@
   min-height: var(--tap);
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-lg);
   background: var(--surface);
   color: var(--ink);
   font: inherit;

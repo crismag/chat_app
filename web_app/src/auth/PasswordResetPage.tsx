@@ -31,8 +31,10 @@ function Frame({ title, children }: { title: string; children: React.ReactNode }
         <h2 className={styles.asideTitle}>Keep the conversation that changed your mind.</h2>
       </aside>
       <section className={styles.panel}>
-        <p className="eyebrow">Your account</p>
-        <h1>{title}</h1>
+        <div className={styles.head}>
+          <p className="eyebrow">Your account</p>
+          <h1>{title}</h1>
+        </div>
         {children}
       </section>
     </div>

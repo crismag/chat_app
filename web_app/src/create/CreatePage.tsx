@@ -543,7 +543,11 @@ export function CreatePage() {
       {message ? <p className={styles.status} role="status">{message}</p> : null}
       {error ? <p className={styles.error} role="alert">{error}</p> : null}
       {document ? (
-        <div className={styles.studio}>
+        /*
+           * Light in every theme. The editor brings its own light panels and
+           * dark labels, and on a dark page the labels between them vanished.
+           */
+          <div className={styles.studio} data-theme="light">
           <CreateStudio
             document={document}
             onDocumentChange={setDocument}

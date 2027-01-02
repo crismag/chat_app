@@ -10,7 +10,7 @@
 .wordmark {
   display: flex;
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-weight: 700;
   letter-spacing: 0.02em;
   line-height: 1;
@@ -66,7 +66,7 @@
 }
 
 /*
- * The mark carries the letter's colour on its own soft ground. Not colour
+ * The mark carries the letter's colour as a gradient tile. Not colour
  * alone: the letter itself is the label, and the word is beside it.
  */
 .letterMark {
@@ -74,30 +74,34 @@
   place-items: center;
   inline-size: 2rem;
   block-size: 2rem;
-  border-radius: var(--radius-md);
-  font-family: var(--font-serif);
+  border-radius: var(--radius-lg);
+  font-family: var(--font-heading);
   font-size: 1.05rem;
   font-weight: 700;
+  /*
+   * The icon tile: the section's colour as a gradient, over its own light. The
+   * letter is cut from the card's ground, so it reads on a light theme's deep
+   * hue and on a dark theme's pale one.
+   */
+  background: linear-gradient(195deg, color-mix(in srgb, var(--tile) 82%, white), var(--tile));
+  color: var(--surface);
+  box-shadow: 0 7px 10px -5px color-mix(in srgb, var(--tile) 40%, transparent);
 }
 
 .letterMark.content {
-  background: var(--content-soft);
-  color: var(--content);
+  --tile: var(--content);
 }
 
 .letterMark.heart {
-  background: var(--heart-soft);
-  color: var(--heart);
+  --tile: var(--heart);
 }
 
 .letterMark.application {
-  background: var(--application-soft);
-  color: var(--application);
+  --tile: var(--application);
 }
 
 .letterMark.testimony {
-  background: var(--testimony-soft);
-  color: var(--testimony);
+  --tile: var(--testimony);
 }
 
 .letterBody {

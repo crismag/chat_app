@@ -107,9 +107,11 @@
   margin: 0;
   inline-size: 2.75rem;
   block-size: 2.75rem;
-  border-radius: var(--radius-md, 0.5rem);
-  background: var(--tone-soft, var(--surface-sunk));
-  color: var(--tone, var(--ink));
+  border-radius: var(--radius-lg, 0.5rem);
+  /* The same gradient tile the letters get on Welcome and sign-in. */
+  background: linear-gradient(195deg, color-mix(in srgb, var(--tone) 82%, white), var(--tone));
+  color: var(--surface);
+  box-shadow: 0 7px 10px -5px color-mix(in srgb, var(--tone) 40%, transparent);
   font-size: var(--text-xl, 1.35rem);
   font-weight: 700;
 }

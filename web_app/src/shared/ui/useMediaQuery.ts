@@ -29,3 +29,11 @@ export function useMediaQuery(query: string): boolean {
  * does not meet a popover on one control and a sheet on the next.
  */
 export const NARROW_QUERY = '(max-width: 899px)'
+
+/**
+ * The width at which the navigation docks to the side as a panel.
+ *
+ * Between this and `NARROW_QUERY` the destinations are a row in the header: a
+ * 222px panel would take a quarter of a tablet, and there is no phone bar yet.
+ */
+export const DOCKED_QUERY = '(min-width: 1200px)'

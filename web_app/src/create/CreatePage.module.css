@@ -28,7 +28,7 @@
 .sourceControls select {
   min-width: 15rem;
   border: 1px solid var(--line);
-  border-radius: 0.65rem;
+  border-radius: var(--radius-md);
   padding: 0.6rem 0.75rem;
   background: var(--surface, #fff);
   color: inherit;
@@ -41,7 +41,7 @@
   gap: 0.75rem;
   padding: 0.9rem;
   border: 1px solid var(--line);
-  border-radius: 0.9rem;
+  border-radius: var(--radius-lg);
   background: var(--surface, #fff);
 }
 
@@ -52,9 +52,9 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.75rem 0.9rem;
-  border-radius: 0.75rem;
-  background: #fff6e8;
-  color: #6a4a1a;
+  border-radius: var(--radius-md);
+  background: var(--warn-soft);
+  color: var(--warn);
 }
 
 .overflow p {
@@ -65,23 +65,25 @@
 .error {
   margin: 0;
   padding: 0.75rem 0.9rem;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-md);
 }
 
 .status {
-  background: #eef7ef;
-  color: #28552d;
+  background: var(--ok-soft);
+  color: var(--ok);
 }
 
 .error {
-  background: #fff0ef;
-  color: #812f29;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .studio {
   min-width: 0;
   overflow: hidden;
-  border-radius: 1rem;
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  color: var(--ink);
 }
 
 @media (max-width: 760px) {
@@ -146,7 +148,7 @@
   flex: 1 1 auto;
   min-inline-size: 0;
   margin: 0;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-md);
   font-weight: 600;
   overflow: hidden;

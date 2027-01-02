@@ -201,15 +201,14 @@ export function NotesPage() {
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
-        <div className={styles.views} role="tablist" aria-label="Note views">
+        <div className="segmented-tabs" role="tablist" aria-label="Note views">
           {VIEWS.map((item) => (
             <button
               key={item.id}
               type="button"
               role="tab"
               aria-selected={view === item.id}
-              className={styles.view}
-              data-active={view === item.id ? 'true' : 'false'}
+              className="segmented-tab"
               onClick={() => {
                 setView(item.id)
                 setOpenId(null)

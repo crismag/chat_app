@@ -169,15 +169,14 @@ export function MessagesPage() {
         <div className={styles.layout}>
           {showList ? (
             <div className={styles.pane}>
-              <div className={styles.tabs} role="tablist" aria-label="Message views">
+              <div className={`segmented-tabs ${styles.tabs}`} role="tablist" aria-label="Message views">
                 {TABS.map((item) => (
                   <button
                     key={item.id}
                     type="button"
                     role="tab"
                     aria-selected={tab === item.id}
-                    className={styles.tab}
-                    data-active={tab === item.id ? 'true' : 'false'}
+                    className="segmented-tab"
                     onClick={() => {
                       setTab(item.id)
                       if (item.id !== 'chats') setShowArchived(false)

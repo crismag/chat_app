@@ -14,8 +14,16 @@ import { THEMES, type Theme } from '@chat/shared'
  * three must agree or a person sees one theme flash into another.
  */
 
-/** The name under which the last chosen theme is mirrored for the next first paint. */
-export const THEME_STORAGE_KEY = 'chat.theme'
+/**
+ * The name under which the last chosen theme is mirrored for the next first paint.
+ *
+ * Renamed from `chat.theme` when Light replaced Retro as the default. The old
+ * mirror was written for every visitor, chosen or not, so a stored `retro`
+ * cannot say which it was, and honouring it would have left every returning
+ * visitor on the old default for good. Somebody signed in loses nothing: their
+ * choice is on the account, and it arrives a moment after the page does.
+ */
+export const THEME_STORAGE_KEY = 'chat.appearance'
 
 export function resolvePalette(theme: Theme, systemPrefersDark: boolean): 'light' | 'dark' | null {
   if (theme === THEMES.LIGHT) return 'light'

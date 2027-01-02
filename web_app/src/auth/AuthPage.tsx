@@ -163,15 +163,17 @@ export function AuthPage() {
       </aside>
 
       <section className={styles.panel}>
-        <p className="eyebrow">Private by default</p>
-        <h1>
-          {mode === 'login' ? 'Sign in' : guest ? 'Create your account' : 'Create account'}
-        </h1>
-        <p className={styles.lead}>
-          {guest && mode === 'register'
-            ? `You are writing as ${guest.guestName ?? 'a guest'}. Adding an email and a password keeps the same account — every reflection you have written stays exactly where it is, and you can reach it from any device.`
-            : 'Your reflections stay private unless you choose to share one.'}
-        </p>
+        <div className={styles.head}>
+          <p className="eyebrow">Private by default</p>
+          <h1>
+            {mode === 'login' ? 'Sign in' : guest ? 'Create your account' : 'Create account'}
+          </h1>
+          <p className={styles.lead}>
+            {guest && mode === 'register'
+              ? `You are writing as ${guest.guestName ?? 'a guest'}. Adding an email and a password keeps the same account — every reflection you have written stays exactly where it is, and you can reach it from any device.`
+              : 'Your reflections stay private unless you choose to share one.'}
+          </p>
+        </div>
 
         {collision ? (
           <p className={styles.notice} role="status">

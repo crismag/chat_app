@@ -38,8 +38,8 @@
 @media (min-width: 1240px) {
   .workspace {
     --workspace-max: 87.5rem;
-    inline-size: min(var(--workspace-max), 100vw - 2 * var(--gutter));
-    margin-inline: calc((min(var(--workspace-max), 100vw - 2 * var(--gutter)) - 100%) / -2);
+    inline-size: min(var(--workspace-max), 100vw - var(--sidenav-space, 0px) - 2 * var(--gutter));
+    margin-inline: calc((min(var(--workspace-max), 100vw - var(--sidenav-space, 0px) - 2 * var(--gutter)) - 100%) / -2);
   }
 }
 
@@ -91,8 +91,9 @@
   .sidebar,
   .helper {
     position: sticky;
-    top: var(--space-4);
-    max-height: calc(100svh - 8rem);
+    /* Clear of the shell's own sticky bar, which these used to slide under. */
+    top: 4.5rem;
+    max-height: calc(100svh - 6rem);
   }
 
   /* One scrollbar, and it belongs to the page. */
@@ -108,30 +109,30 @@
 
 @media (min-width: 1280px) {
   /*
-   * 256 + 384, leaving the editor around 620px at this width — the bottom of
-   * the range it wants, and the point below which the helper does not grow.
+   * 240 + 336 beside the 80px docked navigation, which leaves the editor a
+   * little over 500px at this width. The flanks do not grow until 1440.
    */
   .workspace {
-    grid-template-columns: 16rem minmax(0, 1fr) 24rem;
+    grid-template-columns: 15rem minmax(0, 1fr) 21rem;
   }
 
   .workspace[data-collapsed='true'] {
-    grid-template-columns: 3.5rem minmax(0, 1fr) 24rem;
+    grid-template-columns: 3.5rem minmax(0, 1fr) 21rem;
   }
 }
 
 @media (min-width: 1440px) {
   /*
-   * The shape everything above is aiming at: 256 / ~660 / 432. The helper
+   * The shape everything above is aiming at: 240 / ~650 / 352. The helper
    * takes the last of the growth because the editor is at a good measure by
    * here, and a conversation in a 320px ribbon was the older complaint.
    */
   .workspace {
-    grid-template-columns: 16rem minmax(0, 1fr) 27rem;
+    grid-template-columns: 15rem minmax(0, 1fr) 22rem;
   }
 
   .workspace[data-collapsed='true'] {
-    grid-template-columns: 3.5rem minmax(0, 1fr) 27rem;
+    grid-template-columns: 3.5rem minmax(0, 1fr) 22rem;
   }
 }
 
@@ -254,7 +255,7 @@
   border-radius: var(--radius-md);
   background: var(--surface-2);
   color: var(--muted);
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-sm);
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -388,7 +389,7 @@
 }
 
 .listReference {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-xs);
   color: var(--muted);
   overflow: hidden;
@@ -550,7 +551,7 @@
 .titleInput {
   /* All of it: a title is the field of arbitrary length on that line. */
   inline-size: 100%;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-lg);
   font-weight: 600;
 }
@@ -637,7 +638,7 @@
   margin-bottom: 0.25rem;
   padding: 0.2rem 0.6rem;
   border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-lg);
   background: transparent;
   color: var(--muted);
   font-size: var(--text-xs);
@@ -656,7 +657,7 @@
 }
 
 .suggestionText {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-sm);
   font-weight: 600;
   color: var(--ink);
@@ -677,7 +678,7 @@
   border-radius: var(--radius-md);
   background: var(--surface);
   color: var(--ink);
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-base);
 }
 
@@ -793,7 +794,7 @@
   gap: var(--space-2);
   padding: 0.25rem 0.7rem;
   border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-lg);
   background: var(--surface-2);
   color: var(--ink);
   font-size: var(--text-xs);
@@ -1173,7 +1174,7 @@
   border-radius: var(--radius-md);
   background: var(--surface-2);
   color: var(--ink);
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-base);
   line-height: var(--leading-body);
   resize: vertical;
@@ -1211,7 +1212,7 @@
   gap: 0.3rem;
   padding: 0.2rem 0.6rem;
   border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-lg);
   background: transparent;
   color: var(--muted);
   font-size: var(--text-xs);
@@ -1311,7 +1312,7 @@
 }
 
 .fieldProposalText {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-sm);
   line-height: var(--leading-body);
   color: var(--ink);
@@ -1400,7 +1401,7 @@
   margin-block-start: var(--space-2);
   padding: var(--space-1) var(--space-2);
   border: 1px solid var(--accent);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-lg);
   background: var(--accent-soft, var(--surface));
   font-size: var(--text-xs);
   color: var(--ink-soft);
@@ -1433,7 +1434,7 @@
   gap: 0.25rem;
   padding: 0.15rem 0.5rem;
   border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-lg);
   background: var(--surface);
   color: var(--muted);
   font-size: var(--text-xs);
@@ -1489,7 +1490,7 @@
 }
 
 .draftText {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-sm);
   line-height: var(--leading-body);
   color: var(--ink);
@@ -1503,7 +1504,7 @@
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--ink);
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-sm);
   line-height: var(--leading-body);
   resize: vertical;
@@ -1575,8 +1576,8 @@
   block-size: 2.25rem;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
-  background: var(--accent);
-  color: var(--on-accent, #fff);
+  background: var(--action-fill);
+  color: var(--on-action);
 }
 
 .sendButton:disabled {
@@ -1609,7 +1610,7 @@
 }
 
 .addCompareText {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-sm);
   line-height: var(--leading-body);
   color: var(--ink);
@@ -1806,7 +1807,7 @@
   gap: 0.3rem;
   padding: 0.2rem 0.6rem;
   border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-lg);
   background: transparent;
   color: var(--muted);
   font-size: var(--text-xs);
@@ -1863,14 +1864,14 @@
   gap: var(--space-2);
   margin: 0;
   padding-inline-start: 1.1rem;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-sm);
   line-height: var(--leading-body);
   color: var(--ink);
 }
 
 .assistQuestion {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-sm);
   line-height: var(--leading-body);
   color: var(--ink);
@@ -1903,7 +1904,7 @@
 }
 
 .assistCompareText {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-sm);
   line-height: var(--leading-body);
   color: var(--ink);
@@ -1942,7 +1943,7 @@
 }
 
 .waitingLead {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-lg);
   color: var(--ink-soft);
   text-wrap: balance;
@@ -2036,7 +2037,7 @@
 }
 
 .helperEmptyLead {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-md);
   color: var(--ink-soft);
   text-wrap: balance;
@@ -2145,7 +2146,7 @@
 .useChoice {
   padding: 0.1rem 0.5rem;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-lg);
   background: var(--surface);
   color: var(--ink);
   font-size: var(--text-xs);
@@ -2210,7 +2211,7 @@
 .chip {
   padding: 0.2rem 0.6rem;
   border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-lg);
   background: transparent;
   color: var(--muted);
   font-size: var(--text-xs);
@@ -2477,7 +2478,7 @@
 }
 
 .formatShape {
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: var(--text-sm);
   color: var(--ink-soft);
 }
@@ -2518,7 +2519,7 @@
   border-radius: var(--radius-md);
   background: var(--surface);
   color: var(--ink);
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   line-height: var(--leading-body);
   resize: vertical;
 }
@@ -2915,7 +2916,7 @@
     inline-size: auto;
     max-inline-size: 100%;
     border: 1px solid var(--line);
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-lg);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -2929,8 +2930,8 @@
   .assistTrigger {
     inline-size: auto;
     min-inline-size: var(--tap);
-    padding-inline: var(--space-3);
-    gap: var(--space-2);
+    padding-inline: var(--space-2);
+    gap: var(--space-1);
   }
 
   .assistLabel {
@@ -3077,7 +3078,8 @@
    * — and gains a border so there is something visibly pressable there.
    */
   .assistTrigger {
-    inline-size: var(--tap);
+    /* At least a thumb, and as wide as its word needs. */
+    min-inline-size: var(--tap);
     block-size: var(--tap);
     border-color: var(--line);
     color: var(--ink-muted, var(--muted));
@@ -3177,7 +3179,7 @@
   margin: 0;
   border: 0;
   background: transparent;
-  font-family: var(--font-serif);
+  font-family: var(--font-heading);
   font-size: max(16px, var(--text-md));
   font-weight: 600;
 }

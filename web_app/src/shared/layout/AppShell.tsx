@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, useNavigate } from 'react-router'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '../../auth/useAuth.ts'
 import { BackIcon, ChatIcon, CommunityIcon, LibraryIcon, PlusIcon } from '../ui/icons.tsx'
 import { NotesIcon } from '../../notes/icons.tsx'
@@ -8,7 +8,10 @@ import { ProfileMenu } from '../ui/ProfileMenu.tsx'
 import { InfoMenu } from '../ui/InfoMenu.tsx'
 import { useSoftKeyboard } from '../ui/useSoftKeyboard.ts'
 import { MobileBarProvider, useMobileBarConfig } from '../mobile/MobileBar.tsx'
-import { NARROW_QUERY, useMediaQuery } from '../ui/useMediaQuery.ts'
+import { DOCKED_QUERY, NARROW_QUERY, useMediaQuery } from '../ui/useMediaQuery.ts'
+import { Breadcrumbs } from './Breadcrumbs.tsx'
+import { Sidenav, type Destination } from './Sidenav.tsx'
+import { Wordmark } from './Wordmark.tsx'
 import styles from './AppShell.module.css'
 
 /*
@@ -16,27 +19,13 @@ import styles from './AppShell.module.css'
  * from the card and the account menu. Community is in the shell because a
  * published entry now has its own address and can be opened from the feed.
  */
-const navItems = [
+const navItems: readonly Destination[] = [
   { to: '/', label: 'Reflect', end: true, Icon: ChatIcon },
   { to: '/reflections', label: 'Reflections', end: false, Icon: LibraryIcon },
   { to: '/notes', label: 'Notes', end: false, Icon: NotesIcon },
   { to: '/messages', label: 'Messages', end: false, Icon: MessagesIcon },
   { to: '/community', label: 'Community', end: false, Icon: CommunityIcon },
-] as const
-
-/*
- * The four letters, shown once in the header.
- *
- * The framework is the product, so it is on screen rather than in the docs —
- * each letter in its own colour, the same colour that section carries wherever
- * it appears. It is the cheapest possible way to teach the structure.
- */
-const letters = [
-  { letter: 'C', word: 'Content', className: styles.content },
-  { letter: 'H', word: 'Heart', className: styles.heart },
-  { letter: 'A', word: 'Application', className: styles.application },
-  { letter: 'T', word: 'Testimony', className: styles.testimony },
-] as const
+]
 
 export function AppShell() {
   /*
@@ -63,6 +52,15 @@ function Shell() {
    * suite found both too, about one run in three.
    */
   const narrow = useMediaQuery(NARROW_QUERY)
+  /*
+   * The third layout: a docked navigation with a slim bar above the page. The
+   * same five destinations, so like the phone's bar it is rendered instead of
+   * the header's row of links and never as well as it.
+   */
+  const docked = useMediaQuery(DOCKED_QUERY)
+  const { pathname } = useLocation()
+  /* Reflect brings its own history column, so the navigation makes room. */
+  const mini = pathname === '/'
   const described = useMobileBarConfig()
   const bar = narrow ? described : null
   /*
@@ -101,10 +99,16 @@ function Shell() {
    */
 
   return (
-    <div className={styles.shell} data-immersive={bar?.immersive ? 'true' : 'false'}>
+    <div
+      className={styles.shell}
+      data-immersive={bar?.immersive ? 'true' : 'false'}
+      data-nav={docked ? (mini ? 'mini' : 'docked') : 'bar'}
+    >
       <a className={styles.skip} href="#main">
         Skip to content
       </a>
+
+      {docked ? <Sidenav destinations={navItems} mini={mini} waiting={waiting} /> : null}
 
       <header className={styles.header} data-mobile-bar={bar ? 'true' : 'false'}>
         {/*
@@ -139,50 +143,47 @@ function Shell() {
         ) : null}
 
         <div className={styles.headerInner}>
-          <NavLink to="/" className={styles.brand}>
-            <span className={styles.wordmark}>
-              {letters.map(({ letter, word, className }) => (
-                <span key={letter} className={className} title={word}>
-                  {letter}
-                  <span aria-hidden="true">.</span>
-                </span>
-              ))}
-            </span>
-            <span className={styles.tagline}>
-              {letters.map(({ word }) => word).join(' · ')}
-            </span>
-          </NavLink>
-
-          <nav className={styles.desktopNav} aria-label="Primary desktop">
-            {navItems.map(({ to, label, end, Icon }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end={end}
-                className={({ isActive }) =>
-                  isActive ? `${styles.navLink} ${styles.active}` : styles.navLink
-                }
-              >
-                {/*
-                  The count rides on the icon, not beside the word: it belongs
-                  to the thing it is counting, and on the phone bar below there
-                  is no word for it to sit beside.
-                */}
-                <span className={styles.iconSlot}>
-                  <Icon className={styles.navIcon} />
-                  {to === '/messages' && waiting.total > 0 ? (
-                    <span className={styles.badge} aria-hidden="true">
-                      {badgeText(waiting.total)}
-                    </span>
-                  ) : null}
-                </span>
-                <span>{label}</span>
-                {to === '/messages' && waiting.total > 0 ? (
-                  <span className="sr-only">, {badgeLabel(waiting)}</span>
-                ) : null}
+          {docked ? (
+            <Breadcrumbs />
+          ) : (
+            <>
+              <NavLink to="/" className={styles.brand}>
+                <Wordmark />
+                <span className={styles.tagline}>Content · Heart · Application · Testimony</span>
               </NavLink>
-            ))}
-          </nav>
+
+              <nav className={styles.desktopNav} aria-label="Primary desktop">
+                {navItems.map(({ to, label, end, Icon }) => (
+                  <NavLink
+                    key={to}
+                    to={to}
+                    end={end}
+                    className={({ isActive }) =>
+                      isActive ? `${styles.navLink} ${styles.active}` : styles.navLink
+                    }
+                  >
+                    {/*
+                      The count rides on the icon, not beside the word: it belongs
+                      to the thing it is counting, and on the phone bar below there
+                      is no word for it to sit beside.
+                    */}
+                    <span className={styles.iconSlot}>
+                      <Icon className={styles.navIcon} />
+                      {to === '/messages' && waiting.total > 0 ? (
+                        <span className={styles.badge} aria-hidden="true">
+                          {badgeText(waiting.total)}
+                        </span>
+                      ) : null}
+                    </span>
+                    <span>{label}</span>
+                    {to === '/messages' && waiting.total > 0 ? (
+                      <span className="sr-only">, {badgeLabel(waiting)}</span>
+                    ) : null}
+                  </NavLink>
+                ))}
+              </nav>
+            </>
+          )}
 
           <div className={styles.meta}>
             {/*
