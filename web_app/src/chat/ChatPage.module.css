@@ -1577,7 +1577,7 @@
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: var(--action-fill);
-  color: var(--on-accent, #fff);
+  color: var(--on-action);
 }
 
 .sendButton:disabled {
