@@ -9,7 +9,10 @@
  * replaced by a label before comparing. The label follows the value, so an id
  * that should have stayed the same and did not still shows up.
  */
-const [nodeUrl, phpUrl] = process.argv.slice(2);
+import { writeFileSync } from 'node:fs';
+
+/* The third is where to leave the cookies Node gave out, for compare-copy.mjs. */
+const [nodeUrl, phpUrl, cookiesFile] = process.argv.slice(2);
 if (!nodeUrl || !phpUrl) throw new Error('Usage: compare.mjs <node url> <php url>');
 
 const run = Date.now().toString(36);
@@ -298,6 +301,10 @@ for (const step of steps) {
   different += 1;
   console.log(`\n${step.method} ${step.path} as ${step.as}`);
   for (const key of keys) console.log(`  ${key}\n    node ${JSON.stringify(a[key])}\n    php  ${JSON.stringify(b[key])}`);
+}
+if (cookiesFile) {
+  const cookies = [...node.jars].map(([name, jar]) => [name, [...jar].map(([k, v]) => `${k}=${v}`).join('; ')]);
+  writeFileSync(cookiesFile, JSON.stringify(Object.fromEntries(cookies)), { mode: 0o600 });
 }
 console.log(`\n${steps.length} requests, ${different} answered differently.`);
 process.exitCode = different ? 1 : 0;
