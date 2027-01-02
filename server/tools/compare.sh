@@ -8,6 +8,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 export MYSQL_HOST="${MYSQL_HOST:-127.0.0.1}" MYSQL_PORT="${MYSQL_PORT:-3306}" MYSQL_SSL=false
+export YVP_APP_KEY=compare-key YVP_API_BASE_URL=http://127.0.0.1:8003
 export MYSQL_USER MYSQL_PASSWORD CHAT_PUBLIC_WEB_ORIGIN=https://web.example.test
 scratch="$(mktemp -d)"
 pids=()
@@ -20,6 +21,8 @@ php -r '
       $db->exec("CREATE DATABASE {$name} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
   }'
 
+node server/tools/fake-bible.mjs 8003 &
+pids+=($!)
 MYSQL_DATABASE=chat_compare_node_test DATABASE_PATH="${scratch}/chat.sqlite" PORT=8001 \
   node_modules/.bin/tsx api/src/index.ts >"${scratch}/node.log" 2>&1 &
 pids+=($!)

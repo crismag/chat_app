@@ -26,6 +26,10 @@ abstract class ApiTestCase extends TestCase
     protected array $google = [];
     /** @var (callable(string, int): (list<array<string, mixed>>|false)) */
     protected $dns;
+    /** @var array<string, array{int, string}> What the stand-in for the Bible provider answers, by path. */
+    protected array $bible = [];
+    /** @var list<string> Every address it was asked for. */
+    protected array $asked = [];
 
     protected function setUp(): void
     {
@@ -58,6 +62,13 @@ abstract class ApiTestCase extends TestCase
             function (string $line): void {
                 $this->log[] = $line;
             },
+            null,
+            fn (array $urls): array => array_map(function (string $url): array {
+                $path = rawurldecode(str_replace('https://bible.example.test', '', $url));
+                $this->asked[] = $path;
+                [$status, $body] = $this->bible[$path] ?? [404, '{}'];
+                return ['status' => $status, 'body' => $body, 'timedOut' => false];
+            }, $urls),
         );
     }
 
