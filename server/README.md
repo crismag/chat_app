@@ -33,6 +33,17 @@ MYSQL_HOST=127.0.0.1 MYSQL_DATABASE=chat_ci composer serve
 Settings have the names `.env.example` uses. They come from the environment, or
 from the file `CHAT_ENV_FILE` names, or from `server/.env`.
 
+## How it reaches the test site
+
+Merging to `main` is the whole deployment. When the checks pass, CI builds the
+web app and the API into one folder and commits it to `release/test-site`. The
+host watches that branch and copies it into the site's public folder. To undo
+a change, revert it on GitHub.
+
+Settings and passwords are not in any branch. They live on the host in
+`private/chat.env`, beside the public folder, with the names `.env.example`
+uses.
+
 ## Database changes
 
 The application brings the database up to date itself, on the first request

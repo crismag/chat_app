@@ -20,6 +20,11 @@ final class EnvTest extends TestCase
         self::assertSame('first', $env->get('MYSQL_USER'));
         self::assertSame('a=b#c', $env->get('MYSQL_PASSWORD'));
         self::assertNull($env->get('BLANK'));
+
+        $spaced = new Env(Env::parse("SMTP_PASSWORD=\" kept \"\nSMTP_HOST=\" mail.test \"\nEMPTY=\"  \"\n"));
+        self::assertSame(' kept ', $spaced->secret('SMTP_PASSWORD'));
+        self::assertSame('mail.test', $spaced->get('SMTP_HOST'));
+        self::assertNull($spaced->secret('EMPTY'));
     }
 
     public function testAMissingSwitchNeverTurnsAnythingOff(): void
