@@ -2,11 +2,9 @@
 /*
  * The API's front door on chatapi.crishub.com.
  *
- * The Node process listens on 127.0.0.1:8000 and nothing on this plan could
- * reach it: a `RewriteRule ... [P]` answers 503 because mod_proxy is not
- * permitted, and the host's Node application manager can only be set up
- * through its control panel. PHP can open a loopback socket, so this does the
- * one thing that was missing — carry a request in and the answer back out.
+ * The Node process listens on a socket file, because the host refuses TCP
+ * connections to a port we open ourselves, loopback included. PHP can open the
+ * file, so this carries a request in and the answer back out.
  *
  * It is a forwarder and deliberately not a gateway. It adds no headers of its
  * own, makes no decisions about who may call, and rewrites nothing: the API
@@ -19,7 +17,10 @@
 
 declare(strict_types=1);
 
-const UPSTREAM = 'http://127.0.0.1:8000';
+const UPSTREAM = 'http://localhost';
+
+/* DEPLOY_API_SOCKET in config.sh names the same file: change both together. */
+define('UPSTREAM_SOCKET', dirname(__DIR__, 2) . '/reflections.crishub.com/private/chat_app/api.sock');
 
 /*
  * The ceiling on any single request through this gateway.
@@ -66,7 +67,7 @@ foreach (FORWARD_REQUEST as $server => $header) {
 
 /*
  * The caller's address, so rate limiting counts people rather than counting
- * this script once. Everything arrives from the loopback otherwise.
+ * this script once. Everything arrives from the socket otherwise.
  */
 if (!empty($_SERVER['REMOTE_ADDR'])) {
     $requestHeaders[] = 'X-Forwarded-For: ' . $_SERVER['REMOTE_ADDR'];
@@ -78,6 +79,7 @@ $body = in_array($method, ['GET', 'HEAD', 'OPTIONS'], true) ? null : file_get_co
 
 $curl = curl_init($target);
 curl_setopt_array($curl, [
+    CURLOPT_UNIX_SOCKET_PATH => UPSTREAM_SOCKET,
     CURLOPT_CUSTOMREQUEST  => $method,
     CURLOPT_HTTPHEADER     => $requestHeaders,
     CURLOPT_RETURNTRANSFER => true,

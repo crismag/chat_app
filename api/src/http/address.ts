@@ -41,9 +41,10 @@ export function addressOf(c: Context): string {
   const peer = peerAddress(c);
 
   /*
-   * No socket at all means this request was not carried over a network: an
-   * in-process call, which is how the tests drive the app. There is nobody to
-   * spoof, so the headers are read as written.
+   * No address means this request was not carried over a network: an in-process
+   * call, which is how the tests drive the app, or the gateway on the API's
+   * socket file, which only this account can open. Nobody else can spoof the
+   * headers, so they are read as written.
    */
   if (peer === null || isLoopback(peer)) {
     const forwarded = c.req.header('x-forwarded-for');
