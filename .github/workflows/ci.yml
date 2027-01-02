@@ -58,3 +58,44 @@ jobs:
       - run: npm run db:migrate -w api
       - run: npm test
       - run: npm run build
+
+  # The PHP API that is replacing the one above. Its own job and its own
+  # database, because its tests empty the database they run on.
+  php:
+    runs-on: ubuntu-24.04
+    services:
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root
+          MARIADB_DATABASE: chat_ci
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      MYSQL_HOST: 127.0.0.1
+      MYSQL_PORT: 3306
+      MYSQL_USER: root
+      MYSQL_PASSWORD: ci-root
+      MYSQL_DATABASE: chat_ci
+    steps:
+      - uses: actions/checkout@v4
+      - run: composer install --no-interaction --no-progress
+        working-directory: server
+      - run: composer audit
+        working-directory: server
+      - run: composer analyse
+        working-directory: server
+      - run: composer test
+        working-directory: server
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Both versions answer the same requests, and every difference fails.
+      - run: server/tools/compare.sh
