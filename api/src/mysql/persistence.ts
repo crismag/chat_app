@@ -474,6 +474,24 @@ export class MysqlPersistence {
     return typeof hash === 'string' ? hash : null;
   }
 
+  /**
+   * Who holds this exact address.
+   *
+   * The column's collation treats accented and plain letters as equal, which is
+   * right for refusing a near-duplicate registration and wrong for deciding
+   * whose account an address is. Anything that acts on an account uses this.
+   */
+  async findUserIdByExactUsername(username: string): Promise<number | null> {
+    const [rows] = await this.pool.execute<RowDataPacket[]>(
+      `SELECT user_id FROM local_credentials
+        WHERE username = ? AND LOWER(username) COLLATE utf8mb4_bin = ?`,
+      [username, username],
+    );
+    const row = rows[0];
+    return row ? asBigIntId(row.user_id) : null;
+  }
+
+  /** Whether an address is taken, near-duplicates included. */
   async findUserIdByLocalUsername(username: string): Promise<number | null> {
     const [rows] = await this.pool.execute<RowDataPacket[]>(
       'SELECT user_id FROM local_credentials WHERE username = ?',

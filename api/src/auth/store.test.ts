@@ -74,6 +74,39 @@ describe.skipIf(!config)('accounts in MariaDB', () => {
     expect(await auth.findByEmail(email.toUpperCase())).not.toBeNull();
   });
 
+  /*
+   * The database compares text loosely: to it, an accented letter and its plain
+   * form are the same. Two different mailboxes must never be the same account.
+   */
+  it('tells apart two addresses the database would call equal', async () => {
+    const stamp = Date.now();
+    const email = `exact-${stamp}@example.com`;
+    const lookalike = `exact-${stamp}@ex\u00e1mple.com`;
+    await account(email);
+
+    expect(await auth.startPasswordReset(lookalike)).toBeNull();
+    expect(await auth.findByEmail(lookalike)).toBeNull();
+    expect(await auth.verify(lookalike, 'a-long-enough-password')).toBeNull();
+
+    expect((await auth.startPasswordReset(email.toUpperCase()))?.email).toBe(email);
+    expect((await auth.findByEmail(email))?.email).toBe(email);
+  });
+
+  it('tells apart addresses held by a provider identity too', async () => {
+    const stamp = Date.now();
+    const email = `provider-${stamp}@example.com`;
+    const lookalike = `provider-${stamp}@ex\u00e1mple.com`;
+    const first = await auth.linkIdentity({ provider: 'google', subject: `a-${stamp}`, email: lookalike });
+    if (first) made.push(first.id);
+    expect(first).not.toBeNull();
+    expect(await auth.findByEmail(email)).toBeNull();
+
+    const second = await auth.linkIdentity({ provider: 'google', subject: `b-${stamp}`, email });
+    if (second) made.push(second.id);
+    expect((await auth.findByEmail(email))?.id).toBe(second?.id);
+    expect((await auth.findByEmail(lookalike))?.id).toBe(first?.id);
+  });
+
   it('signs in with the right password and refuses the wrong one', async () => {
     const email = `login-${Date.now()}@example.com`;
     await account(email, 'the-correct-password');
