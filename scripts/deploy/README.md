@@ -64,7 +64,7 @@ Two ways to fix it, and the first is better:
    takes milliseconds and writes nothing.
 
    ```
-   /usr/bin/flock -n /home/u471078694/domains/reflections.crishub.com/private/chat_app/keepalive.lock /usr/bin/env PATH=/opt/alt/alt-nodejs22/root/usr/bin:/usr/local/bin:/usr/bin /usr/bin/bash /home/u471078694/domains/reflections.crishub.com/private/chat_app/current/scripts-deploy/keepalive.sh
+   env PATH=/opt/alt/alt-nodejs22/root/usr/bin:/usr/bin flock -n -o ~/domains/reflections.crishub.com/private/chat_app/keepalive.lock bash ~/domains/reflections.crishub.com/private/chat_app/current/scripts-deploy/keepalive.sh
    ```
 
    **The `PATH` prefix is required.** `restart-api.sh` runs bare `node`; cron's
@@ -72,7 +72,12 @@ Two ways to fix it, and the first is better:
    `/opt/alt/alt-nodejs22/root/usr/bin`. Without it the script detects the
    outage and then dies on `node: command not found`.
 
-   `flock -n` makes overlapping runs impossible if a restart ever runs long.
+   Choose the custom command type, not PHP, which would run the script as PHP.
+   The line must start with a program, because the host runs it through
+   `timeout`.
+
+   `flock -n` makes overlapping runs impossible if a restart ever runs long, and
+   `-o` keeps the server from inheriting that lock and holding it.
    The path goes through `current`, which is a symlink, so it survives deploys.
 
    **To check the cron is running at all:** every run touches
@@ -124,7 +129,7 @@ so nothing compiles on the host.
 ## Configuration precedence
 
 `node --env-file` does not overwrite a variable that is already set. The deploy
-scripts export `PORT`, `DATABASE_PATH`, `NODE_ENV` and `CHAT_WEB_ORIGINS`, so
+scripts export `API_SOCKET_PATH`, `DATABASE_PATH`, `NODE_ENV` and `CHAT_WEB_ORIGINS`, so
 those **win over `.env`** — setting them in `.env` has no effect. Everything
 else comes from `.env`:
 
@@ -158,14 +163,16 @@ A separate domain with its own document root
 `https://chatapi.crishub.com/api`. The `/api` path is kept: the routes are
 defined as `/api/...` and nothing strips it.
 
-**How it is reached.** The Node process listens on `127.0.0.1:8000`, and the
-code enforces it: `api/src/index.ts` binds loopback whenever `NODE_ENV` is
-`production`, so the port is not reachable from outside this machine even if a
-firewall rule is wrong. Development still binds every interface, so a phone on
-the same network can reach a dev server. Nothing else on this plan could reach
-it: a `[P]` rewrite answers 503 because mod_proxy is
+**How it is reached.** The Node process listens on a socket file,
+`private/chat_app/api.sock`, set by `restart-api.sh` as `API_SOCKET_PATH`. It
+opens no port. It used to listen on `127.0.0.1:8000`, until the host began
+refusing every TCP connection to a port opened by a process we start, loopback
+included (tested 2027-01-02: the server logged "listening" and `curl` on the
+same machine was refused). Development still uses a port on every interface, so
+a phone on the same network can reach a dev server. Nothing else on this plan
+could reach it: a `[P]` rewrite answers 503 because mod_proxy is
 not permitted, and the host's Node application manager can only be set up
-through its control panel. PHP can open a loopback socket, so
+through its control panel. PHP can open the socket file, so
 `chatapi/index.php` carries the request in and the answer back out. It is
 installed into the API domain's own document root by `remote-install.sh`.
 

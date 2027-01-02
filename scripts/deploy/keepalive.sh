@@ -13,8 +13,11 @@
 # documented in README.md. Until it is, this is the safety net: a cron job that
 # asks the API whether it is there and starts it if it is not.
 #
-#   */15 * * * * PATH=/opt/alt/alt-nodejs22/root/usr/bin:/usr/local/bin:/usr/bin \
-#     /home/u471078694/domains/.../current/scripts-deploy/keepalive.sh
+#   * * * * * env PATH=/opt/alt/alt-nodejs22/root/usr/bin:/usr/bin \
+#     bash ~/domains/.../current/scripts-deploy/keepalive.sh
+#
+# `env` and `bash` are both needed: hPanel runs the line through `timeout`, so
+# it has to start with a program, and its PHP option would run this as PHP.
 #
 # ── PATH is not optional ────────────────────────────────────────────────────
 #
@@ -29,10 +32,10 @@
 #
 #   alive=no  answering=no   the host reaped it — the case this exists for
 #   alive=yes answering=no   it is running and wedged, OR this check cannot
-#                            reach the loopback from wherever cron runs
-#   alive=no  answering=yes  the pid file is stale; something else serves 8000
+#                            reach the socket from wherever cron runs
+#   alive=no  answering=yes  the pid file is stale; something else serves the socket
 #
-# The second row matters. If cron's environment could not reach 127.0.0.1, a
+# The second row matters. If cron's environment could not reach the socket, a
 # health-check-only script would declare a perfectly good API dead and restart
 # it on every tick, forever, and the log would not say why. Recording both
 # makes that visible as a pattern instead of a mystery.
@@ -69,11 +72,11 @@ if [ -f "${DEPLOY_PID}" ] && kill -0 "$(cat "${DEPLOY_PID}" 2>/dev/null)" 2>/dev
   alive=yes
 fi
 
-if curl -fsS -o /dev/null --max-time 8 "http://127.0.0.1:${DEPLOY_API_PORT}/api/health"; then
+if curl -fsS -o /dev/null --max-time 8 --unix-socket "${DEPLOY_API_SOCKET}" http://localhost/api/health; then
   exit 0
 fi
 
-echo "$(date -Is) api not answering on ${DEPLOY_API_PORT} (process alive=${alive}); starting it" \
+echo "$(date -Is) api not answering on ${DEPLOY_API_SOCKET} (process alive=${alive}); starting it" \
   >> "${WATCH_LOG}"
 bash "${HERE}/restart-api.sh" >> "${WATCH_LOG}" 2>&1
 
@@ -88,7 +91,7 @@ bash "${HERE}/restart-api.sh" >> "${WATCH_LOG}" 2>&1
 # no line at all: a log that cries wolf is a log nobody trusts.
 answering=no
 for _ in $(seq 1 20); do
-  if curl -fsS -o /dev/null --max-time 5 "http://127.0.0.1:${DEPLOY_API_PORT}/api/health"; then
+  if curl -fsS -o /dev/null --max-time 5 --unix-socket "${DEPLOY_API_SOCKET}" http://localhost/api/health; then
     answering=yes
     break
   fi

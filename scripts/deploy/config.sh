@@ -22,9 +22,10 @@
 : "${DEPLOY_API_URL:=https://${DEPLOY_API_DOMAIN}}"
 : "${DEPLOY_API_PUBLIC:=${DEPLOY_HOME%/*}/${DEPLOY_API_DOMAIN}/public_html}"
 
-# The API listens here, on the loopback only. The public URL reaches it through
-# the rewrite in public_html/.htaccess, so this port is never exposed directly.
-: "${DEPLOY_API_PORT:=8000}"
+# The API listens on this socket file. The host refuses TCP connections to a
+# port opened by a process we start, loopback included, so there is no port.
+# chatapi/index.php names the same file: change both together.
+: "${DEPLOY_API_SOCKET:=${DEPLOY_PRIVATE}/api.sock}"
 
 # Kept out of public_html on purpose: everything under it is served to anyone
 # who asks. The database, the .env and the logs are all readable files.

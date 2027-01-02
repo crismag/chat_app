@@ -70,11 +70,11 @@ sleep 2
 # SQLite content and, when MYSQL_* is configured, MariaDB, so a deploy that
 # cannot see its data fails here rather than in front of somebody trying to
 # sign in.
-if READY="$(curl -fsS -m 15 "http://127.0.0.1:${DEPLOY_API_PORT}/api/health/ready")"; then
-  echo "    the API answers on the loopback, and can reach its stores"
+if READY="$(curl -fsS -m 15 --unix-socket "${DEPLOY_API_SOCKET}" http://localhost/api/health/ready)"; then
+  echo "    the API answers on its socket, and can reach its stores"
   echo "      ${READY}"
 else
-  echo "    the API is not ready on 127.0.0.1:${DEPLOY_API_PORT} — see ${DEPLOY_LOG}"
+  echo "    the API is not ready on ${DEPLOY_API_SOCKET} — see ${DEPLOY_LOG}"
   echo "    (a 503 here means it started but cannot reach a store; anything else"
   echo "     means it did not start)"
   exit 1
@@ -98,7 +98,7 @@ if curl -fsS -m 15 "${DEPLOY_API_URL}/api/health/ready" >/dev/null; then
   echo "    ${DEPLOY_API_URL} answers"
 else
   echo "    WARNING: ${DEPLOY_API_URL} did not answer."
-  echo "             The API is fine on the loopback, so this is the route in front"
+  echo "             The API is fine on its socket, so this is the route in front"
   echo "             of it: restart the app in hPanel, then try again."
   PUBLIC_OK=0
 fi
