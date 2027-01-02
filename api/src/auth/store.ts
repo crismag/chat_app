@@ -361,7 +361,7 @@ export class MysqlAuthStore implements AuthStore {
   async findByEmail(email: string): Promise<AuthUser | null> {
     const handle = MysqlAuthStore.handle(email);
     const userId =
-      (await this.db.findUserIdByLocalUsername(handle)) ??
+      (await this.db.findUserIdByExactUsername(handle)) ??
       (await this.db.findUserIdByIdentityEmail(handle));
     if (userId === null) return null;
     return this.account(userId, handle);
@@ -491,7 +491,7 @@ export class MysqlAuthStore implements AuthStore {
 
   async verify(email: string, password: string): Promise<AuthUser | null> {
     const handle = MysqlAuthStore.handle(email);
-    const userId = await this.db.findUserIdByLocalUsername(handle);
+    const userId = await this.db.findUserIdByExactUsername(handle);
     if (userId === null) return null;
     const stored = await this.db.getLocalCredentialHash(userId);
     if (!stored || !(await verifyArgon2(stored, password))) return null;
@@ -607,11 +607,14 @@ export class MysqlAuthStore implements AuthStore {
 
   async startPasswordReset(email: string): Promise<{ token: string; email: string } | null> {
     const handle = MysqlAuthStore.handle(email);
-    const userId = await this.db.findUserIdByLocalUsername(handle);
+    const userId = await this.db.findUserIdByExactUsername(handle);
     if (userId === null) return null;
+    /* Mail goes to the address on the account, never to what was typed. */
+    const address = await this.db.getLocalUsername(userId);
+    if (!address) return null;
     const token = newResetToken();
     await this.db.createPasswordReset(userId, hashResetToken(token), RESET_TTL_MS);
-    return { token, email: handle };
+    return { token, email: address };
   }
 
   async completePasswordReset(token: string, password: string): Promise<AuthUser | null> {
