@@ -24,7 +24,7 @@ final class SmtpMailer implements Mailer
     {
         $host = $env->get('SMTP_HOST');
         $user = $env->get('SMTP_USER');
-        $password = $env->get('SMTP_PASSWORD');
+        $password = $env->secret('SMTP_PASSWORD');
         if ($host === null || $user === null || $password === null) {
             return null;
         }

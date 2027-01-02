@@ -25,13 +25,14 @@ final class Env
     {
     }
 
-    public static function load(?string $file): self
+    /** @param array<string, string> $defaults */
+    public static function load(?string $file, array $defaults = []): self
     {
         $values = $file !== null && is_file($file) ? self::parse((string) file_get_contents($file)) : [];
         foreach (getenv() as $name => $value) {
             $values[$name] = $value;
         }
-        return new self($values);
+        return new self(array_filter($values, static fn (string $value): bool => trim($value) !== '') + $defaults);
     }
 
     /** @return array<string, string> */
@@ -53,12 +54,19 @@ final class Env
 
     public function get(string $name): ?string
     {
+        $value = $this->secret($name);
+        return $value === null ? null : trim($value);
+    }
+
+    /** Exactly as written: a space at the end of a password is part of it. */
+    public function secret(string $name): ?string
+    {
         foreach ([$name, self::ALIASES[$name] ?? null] as $key) {
             if ($key === null) {
                 continue;
             }
-            $value = trim($this->values[$key] ?? '');
-            if ($value !== '') {
+            $value = $this->values[$key] ?? '';
+            if (trim($value) !== '') {
                 return $value;
             }
         }

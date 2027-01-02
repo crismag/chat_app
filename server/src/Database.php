@@ -48,7 +48,7 @@ final class Database
                 $database,
             ),
             $user,
-            $env->get('MYSQL_PASSWORD') ?? '',
+            $env->secret('MYSQL_PASSWORD') ?? '',
             $options,
         ));
     }

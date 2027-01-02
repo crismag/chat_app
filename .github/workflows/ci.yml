@@ -99,3 +99,35 @@ jobs:
       - run: npm ci
       # Both versions answer the same requests, and every difference fails.
       - run: server/tools/compare.sh
+
+  # Every merge that passes goes to the branch the test site watches, built and
+  # ready to serve. The live site does not read this branch.
+  release-test:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [check, php]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency: release-test
+    steps:
+      # Packages run their own scripts while installing and building, so the
+      # right to push is handed over only after that, to the last step.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: server/tools/build-release.sh "${RUNNER_TEMP}/release"
+      - run: |
+          gh auth setup-git
+          server/tools/publish-release.sh "${RUNNER_TEMP}/release" release/test-site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com

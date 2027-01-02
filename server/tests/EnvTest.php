@@ -20,6 +20,21 @@ final class EnvTest extends TestCase
         self::assertSame('first', $env->get('MYSQL_USER'));
         self::assertSame('a=b#c', $env->get('MYSQL_PASSWORD'));
         self::assertNull($env->get('BLANK'));
+
+        $spaced = new Env(Env::parse("SMTP_PASSWORD=\" kept \"\nSMTP_HOST=\" mail.test \"\nEMPTY=\"  \"\n"));
+        self::assertSame(' kept ', $spaced->secret('SMTP_PASSWORD'));
+        self::assertSame('mail.test', $spaced->get('SMTP_HOST'));
+        self::assertNull($spaced->secret('EMPTY'));
+    }
+
+    public function testAReleaseIsProductionEvenIfItsFileLeavesThatOut(): void
+    {
+        $file = (string) tempnam(sys_get_temp_dir(), 'env');
+        file_put_contents($file, "NODE_ENV=\nSMTP_HOST=mail.test\n");
+        $env = Env::load($file, ['NODE_ENV' => 'production', 'SMTP_HOST' => 'unused']);
+        unlink($file);
+        self::assertTrue($env->isProduction());
+        self::assertSame('mail.test', $env->get('SMTP_HOST'));
     }
 
     public function testAMissingSwitchNeverTurnsAnythingOff(): void
