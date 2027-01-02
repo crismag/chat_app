@@ -25,13 +25,14 @@ final class Env
     {
     }
 
-    public static function load(?string $file): self
+    /** @param array<string, string> $defaults */
+    public static function load(?string $file, array $defaults = []): self
     {
         $values = $file !== null && is_file($file) ? self::parse((string) file_get_contents($file)) : [];
         foreach (getenv() as $name => $value) {
             $values[$name] = $value;
         }
-        return new self($values);
+        return new self(array_filter($values, static fn (string $value): bool => trim($value) !== '') + $defaults);
     }
 
     /** @return array<string, string> */

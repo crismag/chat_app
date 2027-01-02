@@ -27,6 +27,16 @@ final class EnvTest extends TestCase
         self::assertNull($spaced->secret('EMPTY'));
     }
 
+    public function testAReleaseIsProductionEvenIfItsFileLeavesThatOut(): void
+    {
+        $file = (string) tempnam(sys_get_temp_dir(), 'env');
+        file_put_contents($file, "NODE_ENV=\nSMTP_HOST=mail.test\n");
+        $env = Env::load($file, ['NODE_ENV' => 'production', 'SMTP_HOST' => 'unused']);
+        unlink($file);
+        self::assertTrue($env->isProduction());
+        self::assertSame('mail.test', $env->get('SMTP_HOST'));
+    }
+
     public function testAMissingSwitchNeverTurnsAnythingOff(): void
     {
         self::assertTrue(Capabilities::Registration->enabled(new Env([])));
