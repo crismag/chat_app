@@ -58,9 +58,10 @@ class Side {
     if (step.save) this.saved.set(step.save, JSON.parse(text).id);
     return {
       status: response.status,
-      type: (response.headers.get('content-type') ?? '').split(';')[0],
+      type: text && (response.headers.get('content-type') ?? '').split(';')[0],
       cors: response.headers.get('access-control-allow-origin'),
       retry: response.headers.has('retry-after'),
+      file: response.headers.get('content-disposition'),
       cookies: cookies.sort(),
       body: this.normalise(text),
     };
@@ -152,6 +153,89 @@ const writing = [
   get('writer', '/api/notes/{note}'),
 ];
 
+const put = (as, path, body) => ({ as, method: 'PUT', path, body });
+const words = {
+  provider: 'somebody else', translationId: 111, abbreviation: ' NIV ', name: 'New International Version', passageId: 'JHN.3.16',
+  reference: 'John 3:16', content: 'For God so loved', copyright: '© Somebody', links: { publisher: 'https://p.example.test', youVersion: 7 },
+  retrievedAt: '2026-08-16T10:00:00.000Z', extra: 'dropped',
+};
+const lookup = (as, translation, reference) =>
+  get(as, `/api/bible/passages?translationId=${translation}&reference=${encodeURIComponent(reference)}`);
+const kept = '/api/bible/reflections/{first}/passage';
+const bible = [
+  get('visitor', '/api/bible/status'),
+  ...['', '?language=es', '?language=EN,%20tl,', '?language=en%26x', '?language=qq', '?language=xx'].map((query) =>
+    get('visitor', `/api/bible/translations${query}`)),
+  lookup('visitor', '', 'John 3:16'),
+  lookup('visitor', '-4', 'John 3:16'),
+  ...['John 3:16', 'jn 3:16–18', '', 'Romans 22:1', 'John 4:1', 'John 6:1', 'John 7:1', 'John 8:1'].map((typed) => lookup('reader', 111, typed)),
+  lookup('reader', 110, 'John 3:16'),
+  lookup('reader', 128, 'John 5:1'),
+  lookup('reader', 999, 'John 3:16'),
+  get('writer', kept),
+  put('ana', kept, words),
+  put('visitor', kept, words),
+  put('writer', kept, words),
+  get('writer', kept),
+  get('ana', kept),
+  remove('ana', kept),
+  put('writer', kept, { ...words, abbreviation: 'NVI', links: null, copyright: '  ' }),
+  get('writer', kept),
+  ...[{ translationId: '111' }, { translationId: 0 }, { content: long(20001) }, { retrievedAt: 'yesterday' }, { name: ' ' }].map((wrong) =>
+    put('writer', kept, { ...words, ...wrong })),
+  put('writer', kept, 'not json'),
+  remove('writer', kept),
+  remove('writer', kept),
+  get('writer', kept),
+];
+
+const bring = (as, text, more = {}) =>
+  post(as, '/api/library/import', { text: typeof text === 'string' ? text : JSON.stringify(text), ...more });
+const everything = ['?format=json', '?format=md&include=reflections,notes'].map((query) => `/api/library/export${query}`);
+const library = [
+  get('visitor', everything[0]),
+  get('writer', everything[0]),
+  bring('visitor', 'x'),
+  bring('writer', 'x'),
+  ...['?format=pdf', '?include=pictures', '?notes=0', '?notes=1', '?reflections=yes&notes=no', '?format=markdown'].map((query) =>
+    get('keeper', `/api/library/export${query}`)),
+  bring('keeper', {
+    kind: 'chat.library',
+    reflections: [
+      {
+        format: 'full', title: ' Beloved ', scriptureReference: 'John 3:16', tags: [{ tag: 'hope', label: 'Hope' }, 'Alabaré', 'shit', 'hope'],
+        sections: { Heart: { content: ' Mine ', authorOrigin: 'ai_generated' }, c: 'Given', verse: { content: 'kept too', authorOrigin: 'x' }, other: 'x' },
+        passage: { ...words, links: undefined }, visibility: 'shared', userId: 1,
+      },
+      { title: long(101) }, { verse: 'Short one', reference: 'Psalm 23:1' }, {}, 'nothing',
+      { title: 'No id', passage: { ...words, passageId: undefined } },
+      { scripture: 'Jude 1:2', heart: long(1003), tags: 'not a list' },
+    ],
+    notes: [
+      { title: 'Pinned', body: 'a/b "é" 🙏\u2028', pinned: true, archived: 'yes' },
+      { title: long(201) }, { body: long(20001) }, { title: ' ', body: '' },
+    ],
+  }),
+  bring('keeper', { notes: [{ text: 'From text', deletedAt: '2026-08-16T10:00:00.000Z', pinned: true }] }),
+  ...everything.map((path) => get('keeper', path)),
+  ...[
+    '', '  ', '{"kind":"other"}', '{oops', '[]', '{}', '7', JSON.stringify({ notes: Array(201).fill({ body: 'x' }) }),
+  ].map((text) => bring('chooser', text)),
+  bring('chooser', { notes: [{ body: 'x' }] }, { reflections: true, notes: false }),
+  bring('chooser', 'x', { include: { reflections: false, notes: false } }),
+  bring('chooser', 'x'),
+  bring('chooser2', '[{"body":"one"},{"heart":"two"},{"title":"three"},{"pinned":true}]', { include: { notes: true } }),
+  bring('chooser2', { title: 'Alone', heart: 'x' }, { include: 'notes' }),
+  bring('chooser2', { title: 'Alone', body: 'x' }),
+  bring('chooser2', '\uFEFF# Sunday\r\n\r\n**Scripture:** John 3:16\r\n**Tags:** hope, joy\r\nFormat: short\r\n\r\n#### Verse\r\nLoved\r\n#### Heart\r\nFull too'),
+  bring('chooser2', '## Reflections\n\n### One\n\nOnly loose words: here\n\n## Notes\n\n### Two\n\n**Pinned**\n\nA body\n#### kept'),
+  bring('chooser2', 'A first line\n\nAnd the rest of it'),
+  bring('chooser2', long(1_500_001)),
+  ...everything.map((path) => get('chooser2', path)),
+  post('chooser2', '/api/library/import', '[1]'),
+  post('chooser2', '/api/library/import', 'not json'),
+];
+
 const steps = [
   get('visitor', '/api/health'),
   get('visitor', '/api/health/ready'),
@@ -198,6 +282,9 @@ const steps = [
   post('writer', '/api/auth/guest'),
   post('reader', '/api/auth/guest'),
   ...writing,
+  ...bible,
+  ...['keeper', 'chooser', 'chooser2'].map((name) => post(name, '/api/auth/register', { email: email(name), password })),
+  ...library,
   ...Array.from({ length: 11 }, () => post('guesser', '/api/auth/login', { email: email('target'), password: 'nope-nope' })),
 ];
 

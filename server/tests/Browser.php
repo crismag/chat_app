@@ -79,6 +79,12 @@ final class Browser
         return $this->send('PATCH', $path, $body);
     }
 
+    /** @param array<string, mixed>|string|null $body */
+    public function put(string $path, array|string|null $body = null): Reply
+    {
+        return $this->send('PUT', $path, $body);
+    }
+
     public function delete(string $path): Reply
     {
         return $this->send('DELETE', $path);

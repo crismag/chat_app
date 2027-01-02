@@ -112,6 +112,21 @@ final class Ctx
         ], 401);
     }
 
+    /** A file to save rather than to show. */
+    public function download(string $contents, string $type, string $name): ResponseInterface
+    {
+        $response = new Response(200);
+        $response->getBody()->write($contents);
+        return $response
+            ->withHeader('Content-Type', "{$type}; charset=utf-8")
+            ->withHeader('Content-Disposition', "attachment; filename=\"{$name}\"");
+    }
+
+    public function nothing(): ResponseInterface
+    {
+        return new Response(204);
+    }
+
     public function tooMany(int $retryAfterSeconds, string $message): ResponseInterface
     {
         $this->setHeader('Retry-After', (string) $retryAfterSeconds);

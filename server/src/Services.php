@@ -12,8 +12,12 @@ use Chat\Auth\GuestMerge;
 use Chat\Auth\MailDomains;
 use Chat\Auth\Sessions;
 use Chat\Auth\Visitor;
+use Chat\Bible\Lookup;
+use Chat\Bible\SavedPassages;
+use Chat\Http\Fetch;
 use Chat\Http\Origins;
 use Chat\Http\RateLimiter;
+use Chat\Library\Backup;
 use Chat\Mail\LoggingMailer;
 use Chat\Mail\Mailer;
 use Chat\Mail\SmtpMailer;
@@ -38,6 +42,7 @@ final class Services
      * @param (callable(string, int): (list<array<string, mixed>>|false))|null $dns
      * @param (callable(string): void)|null $log
      * @param (callable(): int)|null $clock
+     * @param (callable(array<array-key, string>, list<string>, int): array<array-key, array{status: int, body: string, timedOut: bool}>)|null $fetch
      */
     public function __construct(
         public readonly Env $env,
@@ -47,6 +52,7 @@ final class Services
         private readonly mixed $dns = null,
         private readonly mixed $log = null,
         private readonly mixed $clock = null,
+        private readonly mixed $fetch = null,
     ) {
     }
 
@@ -93,6 +99,21 @@ final class Services
     public function notes(): Notes
     {
         return new Notes($this->db());
+    }
+
+    public function passages(): SavedPassages
+    {
+        return new SavedPassages($this->db());
+    }
+
+    public function bible(): Lookup
+    {
+        return new Lookup($this->env, $this->db(), $this->limits(), $this->fetch ?? Fetch::all(...));
+    }
+
+    public function backup(): Backup
+    {
+        return new Backup($this->db(), $this->reflections(), $this->passages(), $this->notes(), $this->tags());
     }
 
     public function limits(): RateLimiter

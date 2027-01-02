@@ -15,7 +15,8 @@ between requests.
 | --- | --- |
 | Accounts, guests, sessions, Google sign-in, mail links | done |
 | Tables for everything the Node API keeps in SQLite | done |
-| Reflections, notes, tags, Bible, AI, Studio, profiles, communities, messages | to come |
+| Reflections, notes, tags, Bible passages, export and import | done |
+| AI, Studio, profiles, communities, messages | to come |
 
 ## Working on it
 

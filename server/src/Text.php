@@ -33,7 +33,8 @@ final class Text
 
     public static function trim(string $text): string
     {
-        return self::replace('/^' . self::SPACE . '+|' . self::SPACE . '+$/Du', '', $text);
+        /* Looking back first keeps a long run of spaces inside a text from being read over and over. */
+        return self::replace('/^' . self::SPACE . '+|(?<!' . self::SPACE . ')' . self::SPACE . '+$/Du', '', $text);
     }
 
     /** Every run of white space becomes $with. */

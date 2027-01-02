@@ -7,3 +7,12 @@ ALTER TABLE conversations
 -- again: to unicode_ci, "sí" and "si" would be one tag.
 ALTER TABLE tags
     MODIFY normalized_name VARCHAR(191) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL;
+
+-- Reflections are written in `conversations`, so that is where their passages
+-- belong. This table was made for `reflections`, which nothing writes to.
+ALTER TABLE reflection_passages
+    DROP FOREIGN KEY IF EXISTS fk_passage_reflection;
+ALTER TABLE reflection_passages
+    MODIFY retrieved_at DATETIME(3) NOT NULL,
+    ADD CONSTRAINT fk_passage_conversation FOREIGN KEY IF NOT EXISTS (reflection_id)
+        REFERENCES conversations(id) ON DELETE CASCADE;
