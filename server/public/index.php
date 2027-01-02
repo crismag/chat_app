@@ -15,10 +15,13 @@ ini_set('log_errors', '1');
 
 /* On the host, settings live beside the public folder, where no URL reaches. */
 $file = getenv('CHAT_ENV_FILE') ?: $app . '/.env';
+$defaults = [];
 if ($app === __DIR__ . '/app') {
     $file = getenv('CHAT_ENV_FILE') ?: dirname(__DIR__) . '/private/chat.env';
+    /* A release is always on a public address: cookies are for HTTPS only, even if the file forgets to say so. */
+    $defaults = ['NODE_ENV' => 'production'];
 }
-$services = new Services(Env::load($file));
+$services = new Services(Env::load($file, $defaults));
 Api::create($services)->run();
 
 /* The answer is sent first; mail and the like happen after the person has it. */
