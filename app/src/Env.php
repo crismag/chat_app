@@ -75,12 +75,19 @@ final class Env
 
     public function truthy(string $name): bool
     {
-        return in_array(strtolower($this->get($name) ?? ''), ['1', 'true', 'yes'], true);
+        return in_array(strtolower($this->get($name) ?? ''), ['1', 'true', 'yes', 'on'], true);
     }
 
     public function falsy(string $name): bool
     {
-        return in_array(strtolower($this->get($name) ?? ''), ['0', 'false', 'no'], true);
+        return in_array(strtolower($this->get($name) ?? ''), ['0', 'false', 'no', 'off'], true);
+    }
+
+    /** A whole number above zero, or the default. */
+    public function positive(string $name, int $default): int
+    {
+        $value = (int) ($this->get($name) ?? '');
+        return $value > 0 ? $value : $default;
     }
 
     public function isProduction(): bool

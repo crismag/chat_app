@@ -47,4 +47,16 @@ final class Router
     {
         $this->on('DELETE', $pattern, $handler);
     }
+
+    /** @param callable(Ctx): ResponseInterface $handler */
+    public function put(string $pattern, callable $handler): void
+    {
+        $this->on('PUT', $pattern, $handler);
+    }
+
+    /** @param callable(Ctx): ResponseInterface $handler */
+    public function patch(string $pattern, callable $handler): void
+    {
+        $this->on('PATCH', $pattern, $handler);
+    }
 }
